@@ -1,0 +1,73 @@
+export type NavItem = {
+  label: string;
+  href: string;
+  children?: NavItem[];
+};
+
+export const PRIMARY_NAV: NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "Personalized Gifts", href: "/personalized-gifts" },
+  { label: "Photo Frames", href: "/photo-frames" },
+  {
+    label: "Occasions",
+    href: "/occasions",
+    children: [
+      { label: "Birthday", href: "/occasions#birthday" },
+      { label: "Anniversary", href: "/occasions#anniversary" },
+      { label: "Wedding", href: "/occasions#wedding" },
+      { label: "Baby", href: "/occasions#baby" },
+      { label: "Housewarming", href: "/occasions#housewarming" },
+      { label: "Festivals", href: "/occasions#festivals" },
+    ],
+  },
+  {
+    label: "Recipients",
+    href: "/recipients",
+    children: [
+      { label: "For Her", href: "/recipients#for-her" },
+      { label: "For Him", href: "/recipients#for-him" },
+      { label: "Couples", href: "/recipients#couples" },
+      { label: "Parents", href: "/recipients#parents" },
+      { label: "Kids", href: "/recipients#kids" },
+      { label: "Friends", href: "/recipients#friends" },
+    ],
+  },
+  { label: "New Arrivals", href: "/new-arrivals" },
+  { label: "Best Sellers", href: "/best-sellers" },
+  { label: "Corporate Gifts", href: "/corporate-gifts" },
+  { label: "Track Order", href: "/track-order" },
+];
+
+export const FOOTER_LINKS = {
+  shop: [
+    { label: "Personalized Gifts", href: "/personalized-gifts" },
+    { label: "Photo Frames", href: "/photo-frames" },
+    { label: "Best Sellers", href: "/best-sellers" },
+    { label: "New Arrivals", href: "/new-arrivals" },
+    { label: "Corporate Gifts", href: "/corporate-gifts" },
+  ],
+  occasions: [
+    { label: "Birthday", href: "/occasions#birthday" },
+    { label: "Anniversary", href: "/occasions#anniversary" },
+    { label: "Wedding", href: "/occasions#wedding" },
+    { label: "Festivals", href: "/occasions#festivals" },
+  ],
+  help: [
+    { label: "Track Order", href: "/track-order" },
+    { label: "FAQ", href: "/faq" },
+    { label: "Contact Us", href: "/contact" },
+    { label: "Shipping Policy", href: "/shipping-policy" },
+    { label: "Replacement Policy", href: "/replacement-policy" },
+  ],
+  company: [
+    { label: "About Anokha Gift", href: "/about" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
+    { label: "Terms of Service", href: "/terms" },
+  ],
+} as const;
+
+export const ANNOUNCEMENTS = [
+  "Free Shipping Above ₹999",
+  "Secure Payments",
+  "Personalized with Love",
+] as const;

@@ -1,0 +1,71 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (never commit secrets)
+.env
+.env.local
+.env.*.local
+.env.production
+!.env.example
+
+# credentials / deploy secrets
+*CREDENTIALS*
+**/anokhagift-CREDENTIALS*
+scripts/_deploy_*.py.bak
+.cursor/
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# local npm cache
+.npm-cache/
+webapp/
+
+# local media uploads (Phase 4)
+/storage/uploads/
+
+# local media uploads (Phase 4)
+/storage/uploads/
+
+
+# local tooling caches / OS
+.npm-cache/
+webapp/
+*.tsbuildinfo
+Thumbs.db
+
+# one-off remote helper scripts with secrets risk (keep deploy scripts; ignore temp)
+scripts/_tmp_*

@@ -1,0 +1,275 @@
+import "server-only";
+
+import { prisma } from "@/lib/db/prisma";
+import {
+  buildPaginationMeta,
+  DEFAULT_PAGE_SIZE,
+} from "@/lib/pagination";
+
+export type ContentPageData = {
+  id: string;
+  title: string;
+  slug: string;
+  content: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  publishedAt: Date | null;
+  updatedAt: Date;
+};
+
+export type BlogCardData = {
+  id: string;
+  title: string;
+  slug: string;
+  href: string;
+  excerpt: string | null;
+  featuredImage: string;
+  publishedAt: Date | null;
+  authorName: string | null;
+};
+
+export type BannerData = {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  desktopImageUrl: string | null;
+  mobileImageUrl: string | null;
+  ctaLabel: string | null;
+  ctaUrl: string | null;
+  sortOrder: number;
+};
+
+function publishedPageWhere(slug?: string) {
+  return {
+    status: "PUBLISHED" as const,
+    publishedAt: { not: null, lte: new Date() },
+    ...(slug ? { slug } : {}),
+  };
+}
+
+export async function getPublishedPageBySlug(
+  slug: string,
+): Promise<ContentPageData | null> {
+  const page = await prisma.page.findFirst({
+    where: publishedPageWhere(slug),
+  });
+  if (!page) return null;
+  return {
+    id: page.id,
+    title: page.title,
+    slug: page.slug,
+    content: page.content,
+    seoTitle: page.seoTitle,
+    seoDescription: page.seoDescription,
+    publishedAt: page.publishedAt,
+    updatedAt: page.updatedAt,
+  };
+}
+
+export async function getActiveBanners(limit = 5): Promise<BannerData[]> {
+  const now = new Date();
+  const rows = await prisma.banner.findMany({
+    where: {
+      status: "PUBLISHED",
+      OR: [{ startsAt: null }, { startsAt: { lte: now } }],
+      AND: [{ OR: [{ endsAt: null }, { endsAt: { gte: now } }] }],
+    },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+    take: limit,
+  });
+  return rows.map((b) => ({
+    id: b.id,
+    title: b.title,
+    subtitle: b.subtitle,
+    desktopImageUrl: b.desktopImageUrl,
+    mobileImageUrl: b.mobileImageUrl,
+    ctaLabel: b.ctaLabel,
+    ctaUrl: b.ctaUrl,
+    sortOrder: b.sortOrder,
+  }));
+}
+
+export async function getPublicSiteSettings(): Promise<Record<string, string>> {
+  const rows = await prisma.siteSetting.findMany({
+    where: { isPublic: true },
+    select: { key: true, value: true },
+  });
+  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+}
+
+export async function getPublishedBlogPosts(opts: {
+  page?: number;
+  pageSize?: number;
+} = {}) {
+  const page = opts.page ?? 1;
+  const pageSize = opts.pageSize ?? DEFAULT_PAGE_SIZE;
+  const where = {
+    status: "PUBLISHED" as const,
+    publishedAt: { not: null, lte: new Date() },
+  };
+  const [total, rows] = await Promise.all([
+    prisma.blogPost.count({ where }),
+    prisma.blogPost.findMany({
+      where,
+      include: {
+        author: { select: { firstName: true, lastName: true } },
+      },
+      orderBy: { publishedAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+  const meta = buildPaginationMeta(total, page, pageSize);
+  return {
+    items: rows.map(
+      (post): BlogCardData => ({
+        id: post.id,
+        title: post.title,
+        slug: post.slug,
+        href: `/blog/${post.slug}`,
+        excerpt: post.excerpt,
+        featuredImage: post.featuredImage || "/placeholders/gallery-1.svg",
+        publishedAt: post.publishedAt,
+        authorName: post.author
+          ? `${post.author.firstName} ${post.author.lastName}`.trim()
+          : "Anokha Gift",
+      }),
+    ),
+    ...meta,
+  };
+}
+
+export async function getBlogPostBySlug(slug: string) {
+  const post = await prisma.blogPost.findFirst({
+    where: {
+      slug,
+      status: "PUBLISHED",
+      publishedAt: { not: null, lte: new Date() },
+    },
+    include: {
+      author: { select: { firstName: true, lastName: true } },
+    },
+  });
+  if (!post) return null;
+  return {
+    id: post.id,
+    title: post.title,
+    slug: post.slug,
+    excerpt: post.excerpt,
+    content: post.content,
+    featuredImage: post.featuredImage || "/placeholders/gallery-1.svg",
+    publishedAt: post.publishedAt,
+    updatedAt: post.updatedAt,
+    seoTitle: post.seoTitle,
+    seoDescription: post.seoDescription,
+    authorName: post.author
+      ? `${post.author.firstName} ${post.author.lastName}`.trim()
+      : "Anokha Gift",
+  };
+}
+
+export async function getPublishedPageSlugs(): Promise<string[]> {
+  const rows = await prisma.page.findMany({
+    where: publishedPageWhere(),
+    select: { slug: true },
+  });
+  return rows.map((r) => r.slug);
+}
+
+export async function getPublishedBlogSlugs(): Promise<string[]> {
+  const rows = await prisma.blogPost.findMany({
+    where: {
+      status: "PUBLISHED",
+      publishedAt: { not: null, lte: new Date() },
+    },
+    select: { slug: true },
+    take: 2000,
+  });
+  return rows.map((r) => r.slug);
+}
+
+/** Admin read-only listings — storefront-public fields only */
+export async function adminListProducts(page = 1, pageSize = 20) {
+  const where = { deletedAt: null };
+  const [total, items] = await Promise.all([
+    prisma.product.count({ where }),
+    prisma.product.findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        publicCode: true,
+        status: true,
+        basePrice: true,
+        publishedAt: true,
+        isPersonalizable: true,
+      },
+      orderBy: { updatedAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+  return { items, ...buildPaginationMeta(total, page, pageSize) };
+}
+
+export async function adminListCategories(page = 1, pageSize = 50) {
+  const where = { deletedAt: null };
+  const [total, items] = await Promise.all([
+    prisma.category.count({ where }),
+    prisma.category.findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        status: true,
+        sortOrder: true,
+      },
+      orderBy: { sortOrder: "asc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+  return { items, ...buildPaginationMeta(total, page, pageSize) };
+}
+
+export async function adminListPages(page = 1, pageSize = 50) {
+  const [total, items] = await Promise.all([
+    prisma.page.count(),
+    prisma.page.findMany({
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        status: true,
+        publishedAt: true,
+        updatedAt: true,
+      },
+      orderBy: { updatedAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+  return { items, ...buildPaginationMeta(total, page, pageSize) };
+}
+
+export async function adminListBlogPosts(page = 1, pageSize = 50) {
+  const [total, items] = await Promise.all([
+    prisma.blogPost.count(),
+    prisma.blogPost.findMany({
+      select: {
+        id: true,
+        title: true,
+        slug: true,
+        status: true,
+        publishedAt: true,
+        updatedAt: true,
+      },
+      orderBy: { updatedAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+  return { items, ...buildPaginationMeta(total, page, pageSize) };
+}

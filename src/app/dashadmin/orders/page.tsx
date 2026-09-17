@@ -1,0 +1,121 @@
+import Link from "next/link";
+import { requirePermission } from "@/lib/auth/authorize";
+import { PERMISSIONS } from "@/lib/auth/types";
+import { prisma } from "@/lib/db/prisma";
+import { decimalToString } from "@/lib/money";
+import { formatINR } from "@/lib/utils";
+import { buildPageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+export const metadata = buildPageMetadata({
+  title: "Orders",
+  description: "Admin order list",
+  path: "/dashadmin/orders",
+  noIndex: true,
+});
+
+export default async function AdminOrdersPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; status?: string }>;
+}) {
+  await requirePermission(PERMISSIONS.ORDER_VIEW);
+  const params = await searchParams;
+  const q = params.q?.trim();
+  const status = params.status?.trim();
+
+  const orders = await prisma.order.findMany({
+    where: {
+      status: { not: "DRAFT" },
+      ...(status ? { status: status as never } : {}),
+      ...(q
+        ? {
+            OR: [
+              { orderNumber: { contains: q } },
+              { customerEmailSnapshot: { contains: q } },
+              { customerMobileSnapshot: { contains: q } },
+            ],
+          }
+        : {}),
+    },
+    orderBy: [{ placedAt: "desc" }, { createdAt: "desc" }],
+    take: 50,
+    include: {
+      payments: { take: 1, orderBy: { createdAt: "desc" } },
+      _count: { select: { items: true } },
+    },
+  });
+
+  return (
+    <div>
+      <h1 className="font-heading text-3xl text-brand-blue">Orders</h1>
+      <p className="mt-2 text-sm text-muted">Read-only Phase 6 visibility.</p>
+      <form className="mt-6 flex flex-wrap gap-2">
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Order # / email / mobile"
+          className="rounded-brand-sm border border-soft-border px-3 py-2 text-sm"
+        />
+        <input
+          name="status"
+          defaultValue={status}
+          placeholder="Status"
+          className="rounded-brand-sm border border-soft-border px-3 py-2 text-sm"
+        />
+        <button type="submit" className="rounded-brand-sm bg-brand-blue px-4 py-2 text-sm font-semibold text-white">
+          Filter
+        </button>
+      </form>
+      <div className="mt-6 overflow-x-auto rounded-brand-lg border border-soft-border bg-white">
+        <table className="min-w-full text-left text-sm">
+          <thead className="border-b border-soft-border bg-[#F8FAFC]">
+            <tr>
+              <th className="px-3 py-2">Order</th>
+              <th className="px-3 py-2">Customer</th>
+              <th className="px-3 py-2">Status</th>
+              <th className="px-3 py-2">Payment</th>
+              <th className="px-3 py-2">Items</th>
+              <th className="px-3 py-2">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.map((order) => {
+              const payment = order.payments[0];
+              return (
+                <tr key={order.id} className="border-b border-soft-border">
+                  <td className="px-3 py-2">
+                    <Link
+                      href={`/dashadmin/orders/${order.orderNumber}`}
+                      className="font-semibold text-brand-blue hover:underline"
+                    >
+                      {order.orderNumber}
+                    </Link>
+                    <p className="text-xs text-muted">
+                      {(order.placedAt ?? order.createdAt).toLocaleString("en-IN")}
+                    </p>
+                  </td>
+                  <td className="px-3 py-2">
+                    {order.userId ? "Customer" : "Guest"}
+                    <br />
+                    <span className="text-xs text-muted">
+                      {order.customerEmailSnapshot ?? order.customerMobileSnapshot}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2">{order.status}</td>
+                  <td className="px-3 py-2">
+                    {payment ? `${payment.method} / ${payment.status}` : "—"}
+                  </td>
+                  <td className="px-3 py-2">{order._count.items}</td>
+                  <td className="px-3 py-2">
+                    {formatINR(Number(decimalToString(order.grandTotal) ?? 0))}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

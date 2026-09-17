@@ -1,0 +1,128 @@
+import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
+import { buildPageMetadata } from "@/lib/seo";
+import { getPublishedPageBySlug } from "@/features/content/queries";
+import type { Metadata } from "next";
+
+const FALLBACK_COPY: Record<string, { title: string; paragraph: string }> = {
+  about: {
+    title: "About Anokha Gift",
+    paragraph:
+      "Anokha Gift creates thoughtful personalized gifts and photo frames for celebrations across India. Full story content will appear here once published in the CMS.",
+  },
+  contact: {
+    title: "Contact Us",
+    paragraph:
+      "Reach out for order help, bulk gifting, or product questions. Contact details and form handling will be enabled in a later phase.",
+  },
+  faq: {
+    title: "FAQ",
+    paragraph:
+      "Frequently asked questions about personalization, delivery, and replacements will be published here soon.",
+  },
+  "shipping-policy": {
+    title: "Shipping Policy",
+    paragraph:
+      "Shipping timelines, service areas, and courier partners will be documented here once finalized.",
+  },
+  "replacement-policy": {
+    title: "Replacement Policy",
+    paragraph:
+      "Guidelines for damaged items, reprints, and quality concerns will be published here soon.",
+  },
+  "privacy-policy": {
+    title: "Privacy Policy",
+    paragraph:
+      "How we collect, use, and protect your information will be outlined here when the policy is published.",
+  },
+  terms: {
+    title: "Terms & Conditions",
+    paragraph:
+      "Terms governing use of this website and purchases will appear here once published.",
+  },
+};
+
+export async function cmsPageMetadata(slug: string, path: string): Promise<Metadata> {
+  const page = await getPublishedPageBySlug(slug);
+  const fallback = FALLBACK_COPY[slug];
+  const title = page?.seoTitle ?? page?.title ?? fallback?.title ?? slug;
+  const description =
+    page?.seoDescription ??
+    (page?.content ? page.content.slice(0, 160) : fallback?.paragraph.slice(0, 160)) ??
+    "";
+  return buildPageMetadata({ title, description, path });
+}
+
+export async function PublishedCmsPage({
+  slug,
+  showContactNotice,
+}: {
+  slug: string;
+  showContactNotice?: boolean;
+}) {
+  const page = await getPublishedPageBySlug(slug);
+  const fallback = FALLBACK_COPY[slug];
+  const title = page?.title ?? fallback?.title ?? slug;
+  const body =
+    page?.content ??
+    fallback?.paragraph ??
+    "Content for this page is not available yet.";
+
+  return (
+    <div>
+      <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: title }]} />
+      <article className="container-brand max-w-3xl pb-20 pt-6">
+        <h1 className="font-heading text-hero text-brand-blue">{title}</h1>
+        <div className="mt-8 whitespace-pre-wrap text-base leading-relaxed text-charcoal md:text-lg">
+          {body}
+        </div>
+        {showContactNotice ? (
+          <section className="mt-12 rounded-brand-lg border border-soft-border bg-surface p-6">
+            <h2 className="font-heading text-xl text-brand-blue">Send a message</h2>
+            <p className="mt-2 text-sm text-muted">
+              The contact form is not connected yet. Please check back soon or use the details
+              above when available.
+            </p>
+            <form className="mt-6 space-y-4 opacity-60">
+              <fieldset disabled className="space-y-4">
+                <label className="block text-sm font-medium">
+                  Name
+                  <input
+                    type="text"
+                    disabled
+                    className="mt-1 w-full rounded-brand-md border border-soft-border px-3 py-2"
+                    placeholder="Your name"
+                  />
+                </label>
+                <label className="block text-sm font-medium">
+                  Email
+                  <input
+                    type="email"
+                    disabled
+                    className="mt-1 w-full rounded-brand-md border border-soft-border px-3 py-2"
+                    placeholder="you@example.com"
+                  />
+                </label>
+                <label className="block text-sm font-medium">
+                  Message
+                  <textarea
+                    disabled
+                    rows={4}
+                    className="mt-1 w-full rounded-brand-md border border-soft-border px-3 py-2"
+                    placeholder="How can we help?"
+                  />
+                </label>
+                <button
+                  type="button"
+                  disabled
+                  className="cursor-not-allowed rounded-full bg-brand-blue/50 px-6 py-3 text-sm font-semibold text-white"
+                >
+                  Submit (coming soon)
+                </button>
+              </fieldset>
+            </form>
+          </section>
+        ) : null}
+      </article>
+    </div>
+  );
+}
