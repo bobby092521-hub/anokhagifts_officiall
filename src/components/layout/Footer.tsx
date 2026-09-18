@@ -10,17 +10,25 @@ export function Footer() {
     <footer className="border-t border-soft-border bg-surface-deep text-white">
       <div className="container-brand grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
-          <Link href="/" className="inline-flex items-center gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-3"
+            aria-label={`${BRAND.name} home`}
+          >
             <Image
               src="/anokhagift-logo.jpeg"
-              alt="Anokha Gift logo"
+              alt="Anokha Gifts logo"
               width={56}
               height={56}
-              className="h-14 w-14 rounded-full object-cover"
+              className="h-14 w-14 shrink-0 rounded-full object-cover"
             />
             <span>
-              <span className="block font-heading text-3xl text-white">Anokha Gift</span>
-              <span className="mt-1 block text-sm text-brand-gold">{BRAND.tagline}</span>
+              <span className="block font-heading text-3xl leading-none text-white">
+                {BRAND.name}
+              </span>
+              <span className="mt-1.5 block text-sm text-brand-gold">
+                {BRAND.tagline}
+              </span>
             </span>
           </Link>
           <p className="mt-5 max-w-md text-sm leading-relaxed text-white/75">

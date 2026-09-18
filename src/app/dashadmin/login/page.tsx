@@ -27,10 +27,10 @@ export default async function AdminLoginPage({
         <div className="mb-6 flex items-center gap-3">
           <Image
             src="/anokhagift-logo.jpeg"
-            alt=""
+            alt="Anokha Gifts logo"
             width={48}
             height={48}
-            className="rounded-full object-cover"
+            className="h-12 w-12 rounded-full object-cover"
           />
           <div>
             <p className="font-heading text-2xl text-brand-blue">{BRAND.name}</p>

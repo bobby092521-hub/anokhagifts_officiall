@@ -1,5 +1,5 @@
 export const BRAND = {
-  name: "Anokha Gift",
+  name: "Anokha Gifts",
   tagline: "Thoughtful Gifts • Happy Moments",
   siteUrl: "https://anokhagift.com",
   supportEmail: "hello@anokhagift.com",
