@@ -51,8 +51,12 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   icons: {
-    icon: [{ url: "/anokhagift-logo.jpeg", type: "image/jpeg" }],
-    apple: [{ url: "/anokhagift-logo.jpeg", type: "image/jpeg" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/anokhagift-icon.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/anokhagift-icon.png", type: "image/png" }],
   },
 };
 
