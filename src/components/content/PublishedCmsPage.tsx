@@ -25,9 +25,9 @@ const FALLBACK_COPY: Record<string, { title: string; paragraph: string }> = {
       "Shipping timelines, service areas, and courier partners will be documented here once finalized.",
   },
   "replacement-policy": {
-    title: "Replacement Policy",
+    title: "Return Policy",
     paragraph:
-      "Guidelines for damaged items, reprints, and quality concerns will be published here soon.",
+      "Guidelines for returns, replacements, and refunds will be published here soon.",
   },
   "privacy-policy": {
     title: "Privacy Policy",
@@ -39,7 +39,16 @@ const FALLBACK_COPY: Record<string, { title: string; paragraph: string }> = {
     paragraph:
       "Terms governing use of this website and purchases will appear here once published.",
   },
+  "book-an-appointment": {
+    title: "Book an Appointment",
+    paragraph:
+      "Book a complimentary gift consultation with AnokhaGift for personalisation help, bulk orders, and occasion planning.",
+  },
 };
+
+function looksLikeHtml(value: string): boolean {
+  return /<[a-z][\s\S]*>/i.test(value);
+}
 
 export async function cmsPageMetadata(slug: string, path: string): Promise<Metadata> {
   const page = await getPublishedPageBySlug(slug);
@@ -47,7 +56,9 @@ export async function cmsPageMetadata(slug: string, path: string): Promise<Metad
   const title = page?.seoTitle ?? page?.title ?? fallback?.title ?? slug;
   const description =
     page?.seoDescription ??
-    (page?.content ? page.content.slice(0, 160) : fallback?.paragraph.slice(0, 160)) ??
+    (page?.content
+      ? page.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160)
+      : fallback?.paragraph.slice(0, 160)) ??
     "";
   return buildPageMetadata({ title, description, path });
 }
@@ -66,15 +77,23 @@ export async function PublishedCmsPage({
     page?.content ??
     fallback?.paragraph ??
     "Content for this page is not available yet.";
+  const html = looksLikeHtml(body);
 
   return (
     <div>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: title }]} />
       <article className="container-brand max-w-3xl pb-20 pt-6">
         <h1 className="font-heading text-hero text-brand-blue">{title}</h1>
-        <div className="mt-8 whitespace-pre-wrap text-base leading-relaxed text-charcoal md:text-lg">
-          {body}
-        </div>
+        {html ? (
+          <div
+            className="cms-content mt-8 text-base leading-relaxed text-charcoal md:text-lg"
+            dangerouslySetInnerHTML={{ __html: body }}
+          />
+        ) : (
+          <div className="mt-8 whitespace-pre-wrap text-base leading-relaxed text-charcoal md:text-lg">
+            {body}
+          </div>
+        )}
         {showContactNotice ? (
           <section className="mt-12 rounded-brand-lg border border-soft-border bg-surface p-6">
             <h2 className="font-heading text-xl text-brand-blue">Send a message</h2>

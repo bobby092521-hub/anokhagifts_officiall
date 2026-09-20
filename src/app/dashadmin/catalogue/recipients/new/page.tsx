@@ -5,5 +5,11 @@ import { TaxonomyForm } from "@/components/admin/TaxonomyForm";
 
 export default async function NewRecipientPage() {
   await requirePermission(PERMISSIONS.CATALOGUE_RECIPIENT_MANAGE);
-  return <TaxonomyForm title="New recipient" action={createRecipientAction} />;
+  return (
+    <TaxonomyForm
+      title="New recipient"
+      action={createRecipientAction}
+      imageFolder="recipients"
+    />
+  );
 }

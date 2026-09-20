@@ -21,6 +21,7 @@ export default async function EditOccasionPage({ params }: Props) {
       title={`Edit · ${row.name}`}
       action={updateOccasionAction}
       archiveAction={archiveOccasionAction}
+      imageFolder="occasions"
       initial={{
         id: row.id,
         name: row.name,

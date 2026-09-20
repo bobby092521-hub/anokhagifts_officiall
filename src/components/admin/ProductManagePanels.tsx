@@ -3,14 +3,12 @@
 import { useActionState } from "react";
 import {
   adjustInventoryAction,
-  createProductMediaAction,
   deactivateVariantAction,
-  setPrimaryProductMediaAction,
-  uploadProductMediaAction,
   upsertVariantAction,
 } from "@/app/actions/admin/catalogue";
 import type { AdminActionState } from "@/lib/admin/action-utils";
 import { AdminFormFeedback } from "@/components/admin/AdminFormFeedback";
+import { ProductImageSlots } from "@/components/admin/ProductImageSlots";
 import { Button } from "@/components/ui/Button";
 import { SelectField, TextField } from "@/components/ui/FormControls";
 import { decimalToString } from "@/lib/money";
@@ -45,17 +43,16 @@ export function ProductManagePanels({
 }) {
   const [variantState, variantAction, variantPending] = useActionState(upsertVariantAction, empty);
   const [inventoryState, inventoryAction, inventoryPending] = useActionState(adjustInventoryAction, empty);
-  const [mediaState, mediaAction, mediaPending] = useActionState(createProductMediaAction, empty);
-  const [uploadState, uploadAction, uploadPending] = useActionState(uploadProductMediaAction, empty);
   const [deactivateState, deactivateAction] = useActionState(deactivateVariantAction, empty);
-  const [primaryState, primaryAction] = useActionState(setPrimaryProductMediaAction, empty);
 
   return (
-    <div className="mt-10 grid gap-8 lg:grid-cols-2">
+    <div className="mt-10 space-y-8">
+      <ProductImageSlots productId={productId} media={media} />
+
       <section className="space-y-4 rounded-brand-lg border border-soft-border bg-white p-6 shadow-brand-sm">
         <h2 className="font-heading text-xl text-brand-blue">Variants</h2>
         <AdminFormFeedback state={variantState} />
-        <form action={variantAction} className="space-y-3">
+        <form action={variantAction} className="grid gap-3 md:grid-cols-2">
           <input type="hidden" name="productId" value={productId} />
           <TextField label="SKU" name="sku" required />
           <TextField label="Variant name" name="name" required />
@@ -69,13 +66,15 @@ export function ProductManagePanels({
               { value: "CONTINUE", label: "Continue selling" },
             ]}
           />
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 self-end text-sm md:pb-2">
             <input type="checkbox" name="isActive" defaultChecked className="size-4 rounded" />
             Active
           </label>
-          <Button type="submit" size="sm" disabled={variantPending}>
-            Add variant
-          </Button>
+          <div className="md:col-span-2">
+            <Button type="submit" size="sm" disabled={variantPending}>
+              Add variant
+            </Button>
+          </div>
         </form>
         <ul className="divide-y divide-soft-border text-sm">
           {variants.map((v) => (
@@ -106,7 +105,10 @@ export function ProductManagePanels({
             <SelectField
               label="Variant"
               name="variantId"
-              options={variants.map((v) => ({ value: v.id, label: `${v.sku} (${v.inventoryQuantity})` }))}
+              options={variants.map((v) => ({
+                value: v.id,
+                label: `${v.sku} (${v.inventoryQuantity})`,
+              }))}
             />
             <TextField label="Adjustment (+/-)" name="adjustmentQuantity" type="number" required />
             <TextField label="Reason" name="reason" required />
@@ -116,56 +118,6 @@ export function ProductManagePanels({
             </Button>
           </form>
         ) : null}
-      </section>
-
-      <section className="space-y-4 rounded-brand-lg border border-soft-border bg-white p-6 shadow-brand-sm">
-        <h2 className="font-heading text-xl text-brand-blue">Media</h2>
-        <AdminFormFeedback state={mediaState} />
-        <form action={mediaAction} className="space-y-3">
-          <input type="hidden" name="productId" value={productId} />
-          <TextField label="Image URL" name="url" required />
-          <TextField label="Alt text" name="altText" />
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="isPrimary" className="size-4 rounded" />
-            Set as primary
-          </label>
-          <Button type="submit" size="sm" disabled={mediaPending}>
-            Add media URL
-          </Button>
-        </form>
-        <AdminFormFeedback state={uploadState} />
-        <form action={uploadAction} className="space-y-3 border-t border-soft-border pt-4">
-          <input type="hidden" name="productId" value={productId} />
-          <label className="block space-y-2 text-sm font-semibold text-charcoal">
-            Upload image (JPEG/PNG/WebP, max 5MB)
-            <input type="file" name="file" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm" />
-          </label>
-          <Button type="submit" size="sm" variant="outline" disabled={uploadPending}>
-            Upload
-          </Button>
-        </form>
-        <AdminFormFeedback state={primaryState} />
-        <ul className="divide-y divide-soft-border text-sm">
-          {media.map((m) => (
-            <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-              <div>
-                <p className="font-semibold">{m.altText ?? m.url}</p>
-                <p className="truncate text-muted">{m.url}</p>
-              </div>
-              {!m.isPrimary ? (
-                <form action={primaryAction}>
-                  <input type="hidden" name="productId" value={productId} />
-                  <input type="hidden" name="mediaId" value={m.id} />
-                  <Button type="submit" variant="outline" size="sm">
-                    Make primary
-                  </Button>
-                </form>
-              ) : (
-                <span className="text-xs font-semibold uppercase text-brand-blue">Primary</span>
-              )}
-            </li>
-          ))}
-        </ul>
       </section>
     </div>
   );

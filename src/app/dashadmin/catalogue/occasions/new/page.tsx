@@ -5,5 +5,7 @@ import { TaxonomyForm } from "@/components/admin/TaxonomyForm";
 
 export default async function NewOccasionPage() {
   await requirePermission(PERMISSIONS.CATALOGUE_OCCASION_MANAGE);
-  return <TaxonomyForm title="New occasion" action={createOccasionAction} />;
+  return (
+    <TaxonomyForm title="New occasion" action={createOccasionAction} imageFolder="occasions" />
+  );
 }

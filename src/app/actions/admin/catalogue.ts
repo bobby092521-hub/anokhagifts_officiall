@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { AuthError, assertPermission } from "@/lib/auth/authorize";
 import { writeAuditLog } from "@/lib/auth/audit";
@@ -1069,6 +1070,175 @@ export async function setPrimaryProductMediaAction(
   }
 }
 
+const GALLERY_SLOT_MAX = 6;
+
+/** slot: "main" | "1".."6" — main image + up to 6 gallery images */
+export async function saveProductImageSlotAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  try {
+    const session = await assertPermission(PERMISSIONS.CATALOGUE_MEDIA_MANAGE);
+    const productId = parseId(formData, "productId");
+    const slotRaw = String(formData.get("slot") ?? "").trim();
+    const file = formData.get("file");
+    if (!productId) return { error: "Product not found." };
+    if (!(file instanceof File) || file.size === 0) {
+      return { error: "Choose an image file to upload." };
+    }
+
+    const isMain = slotRaw === "main";
+    const gallerySlot = Number.parseInt(slotRaw, 10);
+    if (
+      !isMain &&
+      (!Number.isInteger(gallerySlot) ||
+        gallerySlot < 1 ||
+        gallerySlot > GALLERY_SLOT_MAX)
+    ) {
+      return { error: "Invalid image slot." };
+    }
+
+    const product = await prisma.product.findFirst({
+      where: { id: productId, deletedAt: null },
+      select: { id: true, slug: true, name: true },
+    });
+    if (!product) return { error: "Product not found." };
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const stored = await getMediaStorage().save({
+      buffer,
+      mimeType: file.type,
+      originalName: file.name,
+      folder: "products",
+    });
+
+    const sortOrder = isMain ? 0 : gallerySlot;
+    const altText =
+      String(formData.get("altText") ?? "").trim() ||
+      `${product.name}${isMain ? " main" : ` image ${gallerySlot}`}`;
+    const meta = await clientMeta();
+
+    const media = await prisma.$transaction(async (tx) => {
+      if (isMain) {
+        await tx.productMedia.updateMany({
+          where: { productId },
+          data: { isPrimary: false },
+        });
+        const existingPrimary = await tx.productMedia.findFirst({
+          where: {
+            productId,
+            OR: [{ isPrimary: true }, { sortOrder: 0 }],
+          },
+          orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+        });
+        if (existingPrimary) {
+          return tx.productMedia.update({
+            where: { id: existingPrimary.id },
+            data: {
+              url: stored.publicUrl,
+              altText,
+              sortOrder: 0,
+              isPrimary: true,
+              mediaType: "IMAGE",
+            },
+          });
+        }
+        return tx.productMedia.create({
+          data: {
+            productId,
+            url: stored.publicUrl,
+            altText,
+            sortOrder: 0,
+            isPrimary: true,
+            mediaType: "IMAGE",
+          },
+        });
+      }
+
+      const existing = await tx.productMedia.findFirst({
+        where: { productId, sortOrder, isPrimary: false },
+      });
+      if (existing) {
+        return tx.productMedia.update({
+          where: { id: existing.id },
+          data: {
+            url: stored.publicUrl,
+            altText,
+            mediaType: "IMAGE",
+          },
+        });
+      }
+      return tx.productMedia.create({
+        data: {
+          productId,
+          url: stored.publicUrl,
+          altText,
+          sortOrder,
+          isPrimary: false,
+          mediaType: "IMAGE",
+        },
+      });
+    });
+
+    await writeAuditLog({
+      actorId: session.userId,
+      action: "UPDATE",
+      entityType: "ProductMedia",
+      entityId: media.id,
+      metadata: { productId, slot: slotRaw, url: stored.publicUrl },
+      ...meta,
+    });
+
+    revalidateCatalogueEntity("products", product.slug);
+    revalidatePath(`/dashadmin/catalogue/products/${productId}/edit`);
+    return {
+      ok: true,
+      message: isMain ? "Main image saved." : `Gallery image ${gallerySlot} saved.`,
+    };
+  } catch (err) {
+    return actionError(err);
+  }
+}
+
+export async function clearProductImageSlotAction(
+  _prev: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  try {
+    const session = await assertPermission(PERMISSIONS.CATALOGUE_MEDIA_MANAGE);
+    const productId = parseId(formData, "productId");
+    const mediaId = parseId(formData, "mediaId");
+    if (!productId || !mediaId) return { error: "Image not found." };
+    const meta = await clientMeta();
+
+    const product = await prisma.product.findFirst({
+      where: { id: productId, deletedAt: null },
+      select: { slug: true },
+    });
+    if (!product) return { error: "Product not found." };
+
+    const deleted = await prisma.productMedia.deleteMany({
+      where: { id: mediaId, productId },
+    });
+    if (!deleted.count) return { error: "Image not found." };
+
+    await writeAuditLog({
+      actorId: session.userId,
+      action: "DELETE",
+      entityType: "ProductMedia",
+      entityId: mediaId,
+      metadata: { productId },
+      ...meta,
+    });
+
+    revalidateCatalogueEntity("products", product.slug);
+    revalidatePath(`/dashadmin/catalogue/products/${productId}/edit`);
+    return { ok: true, message: "Image removed." };
+  } catch (err) {
+    return actionError(err);
+  }
+}
+
 export async function uploadProductMediaAction(
   _prev: AdminActionState,
   formData: FormData,
@@ -1087,6 +1257,7 @@ export async function uploadProductMediaAction(
       buffer,
       mimeType: file.type,
       originalName: file.name,
+      folder: "products",
     });
 
     const uploadForm = new FormData();

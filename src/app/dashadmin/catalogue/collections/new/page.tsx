@@ -5,5 +5,12 @@ import { TaxonomyForm } from "@/components/admin/TaxonomyForm";
 
 export default async function NewCollectionPage() {
   await requirePermission(PERMISSIONS.CATALOGUE_COLLECTION_MANAGE);
-  return <TaxonomyForm title="New collection" action={createCollectionAction} showSeo />;
+  return (
+    <TaxonomyForm
+      title="New collection"
+      action={createCollectionAction}
+      imageFolder="collections"
+      showSeo
+    />
+  );
 }

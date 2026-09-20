@@ -10,6 +10,10 @@ import {
   CouponStatus,
   DiscountType,
 } from "@prisma/client";
+import {
+  LEGAL_CMS_PAGES,
+  loadLegalCmsPageContent,
+} from "../src/content/legalCmsPages";
 
 const prisma = new PrismaClient();
 
@@ -1431,45 +1435,17 @@ async function seedPages() {
       seoTitle: "FAQ | Anokha Gift",
       seoDescription: "Frequently asked questions for the dev storefront.",
     },
-    {
-      slug: "shipping-policy",
-      title: "Shipping Policy",
-      content:
-        "Shipping timelines and carriers shown in development are placeholders. " +
-        "Final shipping terms will be published before any production launch.",
-      seoTitle: "Shipping Policy | Anokha Gift",
-      seoDescription: "Development shipping policy placeholder.",
-    },
-    {
-      slug: "replacement-policy",
-      title: "Replacement Policy",
-      content:
-        "Replacement and return rules for production are not finalized on this development site. " +
-        "Contact support through official channels once the store is live.",
-      seoTitle: "Replacement Policy | Anokha Gift",
-      seoDescription: "Development replacement policy placeholder.",
-    },
-    {
-      slug: "privacy-policy",
-      title: "Privacy Policy",
-      content:
-        "This development environment may store sample account and order data locally. " +
-        "Do not enter sensitive personal information you are not comfortable storing in dev databases.",
-      seoTitle: "Privacy Policy | Anokha Gift",
-      seoDescription: "Development privacy policy placeholder.",
-    },
-    {
-      slug: "terms",
-      title: "Terms of Use",
-      content:
-        "By using this development storefront you agree that content is provided as-is for testing. " +
-        "Features, pricing, and policies may change without notice during development.",
-      seoTitle: "Terms of Use | Anokha Gift",
-      seoDescription: "Development terms of use placeholder.",
-    },
-  ] as const;
+  ];
 
-  for (const page of pages) {
+  const legalPages = LEGAL_CMS_PAGES.map((page) => ({
+    slug: page.slug,
+    title: page.title,
+    content: loadLegalCmsPageContent(page.contentFile),
+    seoTitle: page.seoTitle,
+    seoDescription: page.seoDescription,
+  }));
+
+  for (const page of [...pages, ...legalPages]) {
     await prisma.page.upsert({
       where: { slug: page.slug },
       update: {

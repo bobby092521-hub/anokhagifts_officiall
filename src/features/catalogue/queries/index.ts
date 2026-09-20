@@ -199,12 +199,58 @@ export async function getOccasionBySlug(slug: string) {
 
 export async function getOccasionProducts(
   slug: string,
-  opts: { page: number; pageSize: number; sort: ProductSort },
+  opts: {
+    page: number;
+    pageSize: number;
+    sort: ProductSort;
+    categorySlug?: string;
+    collectionSlug?: string;
+    personalizable?: boolean;
+  },
 ): Promise<ProductListResult> {
-  return listProducts(
-    { occasions: { some: { occasion: { slug, status: "ACTIVE" } } } },
-    opts,
-  );
+  const where: Prisma.ProductWhereInput = {
+    occasions: { some: { occasion: { slug, status: "ACTIVE" } } },
+  };
+  if (opts.categorySlug) {
+    where.categories = {
+      some: {
+        category: { slug: opts.categorySlug, status: "ACTIVE", deletedAt: null },
+      },
+    };
+  }
+  if (opts.collectionSlug) {
+    where.collections = {
+      some: {
+        collection: {
+          slug: opts.collectionSlug,
+          status: "ACTIVE",
+          deletedAt: null,
+        },
+      },
+    };
+  }
+  if (opts.personalizable) {
+    where.isPersonalizable = true;
+  }
+  return listProducts(where, opts);
+}
+
+export async function getListingFilterOptions() {
+  const [categories, collections] = await Promise.all([
+    prisma.category.findMany({
+      where: { status: "ACTIVE", deletedAt: null },
+      select: { slug: true, name: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      take: 100,
+    }),
+    prisma.collection.findMany({
+      where: { status: "ACTIVE", deletedAt: null },
+      select: { slug: true, name: true },
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      take: 100,
+    }),
+  ]);
+  return { categories, collections };
 }
 
 export async function getRecipientBySlug(slug: string) {

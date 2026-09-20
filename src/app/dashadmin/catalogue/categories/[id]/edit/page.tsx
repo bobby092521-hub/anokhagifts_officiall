@@ -29,6 +29,7 @@ export default async function EditCategoryPage({ params }: Props) {
       title={`Edit · ${category.name}`}
       action={updateCategoryAction}
       archiveAction={archiveCategoryAction}
+      imageFolder="category"
       showSeo
       parentOptions={categories.map((c) => ({ value: c.id, label: c.name }))}
       initial={{

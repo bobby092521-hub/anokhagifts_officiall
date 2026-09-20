@@ -56,13 +56,17 @@ export const FOOTER_LINKS = {
     { label: "Track Order", href: "/track-order" },
     { label: "FAQ", href: "/faq" },
     { label: "Contact Us", href: "/contact" },
+    { label: "About Anokha Gift", href: "/about" },
+    { label: "Book an Appointment", href: "/book-an-appointment" },
     { label: "Shipping Policy", href: "/shipping-policy" },
-    { label: "Replacement Policy", href: "/replacement-policy" },
+    { label: "Return Policy", href: "/replacement-policy" },
   ],
   company: [
-    { label: "About Anokha Gift", href: "/about" },
     { label: "Privacy Policy", href: "/privacy-policy" },
-    { label: "Terms of Service", href: "/terms" },
+    { label: "Terms & Conditions", href: "/terms" },
+    { label: "Return Policy", href: "/replacement-policy" },
+    { label: "Shipping Policy", href: "/shipping-policy" },
+    { label: "Book an Appointment", href: "/book-an-appointment" },
   ],
 } as const;
 

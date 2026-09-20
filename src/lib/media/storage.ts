@@ -12,11 +12,29 @@ const EXT_BY_MIME: Record<string, string> = {
   "image/webp": "webp",
 };
 
+/** Subfolders under storage/uploads — served as /api/media/{folder}/... */
+export const MEDIA_FOLDERS = [
+  "banner",
+  "products",
+  "category",
+  "collections",
+  "occasions",
+  "recipients",
+  "blog",
+] as const;
+
+export type MediaFolder = (typeof MEDIA_FOLDERS)[number];
+
+export function isMediaFolder(value: string): value is MediaFolder {
+  return (MEDIA_FOLDERS as readonly string[]).includes(value);
+}
+
 export type StoredMedia = {
   key: string;
   publicUrl: string;
   mimeType: string;
   sizeBytes: number;
+  folder: MediaFolder | null;
 };
 
 export interface MediaStorage {
@@ -24,6 +42,7 @@ export interface MediaStorage {
     buffer: Buffer;
     mimeType: string;
     originalName?: string;
+    folder?: MediaFolder;
   }): Promise<StoredMedia>;
   resolveAbsolutePath(key: string): string;
 }
@@ -38,6 +57,10 @@ function sanitizeKey(key: string): string {
     throw new Error("Invalid media key.");
   }
   return normalized;
+}
+
+function publicUrlForKey(key: string): string {
+  return `/api/media/${key.split("/").map(encodeURIComponent).join("/")}`;
 }
 
 export class LocalDiskStorage implements MediaStorage {
@@ -57,6 +80,7 @@ export class LocalDiskStorage implements MediaStorage {
     buffer: Buffer;
     mimeType: string;
     originalName?: string;
+    folder?: MediaFolder;
   }): Promise<StoredMedia> {
     if (!ALLOWED_MIME.has(input.mimeType)) {
       throw new Error("File type not allowed. Use JPEG, PNG, or WebP.");
@@ -64,21 +88,28 @@ export class LocalDiskStorage implements MediaStorage {
     if (input.buffer.length > MAX_BYTES) {
       throw new Error("File exceeds 5MB limit.");
     }
+    if (input.folder && !isMediaFolder(input.folder)) {
+      throw new Error("Invalid upload folder.");
+    }
 
     const ext = EXT_BY_MIME[input.mimeType];
     const year = new Date().getUTCFullYear();
     const token = randomBytes(16).toString("hex");
     const hash = createHash("sha256").update(input.buffer).digest("hex").slice(0, 8);
-    const key = `${year}/${token}-${hash}.${ext}`;
+    const fileName = `${token}-${hash}.${ext}`;
+    const key = input.folder
+      ? `${input.folder}/${year}/${fileName}`
+      : `${year}/${fileName}`;
     const abs = this.resolveAbsolutePath(key);
     await fs.mkdir(path.dirname(abs), { recursive: true });
     await fs.writeFile(abs, input.buffer, { flag: "wx" });
 
     return {
       key,
-      publicUrl: `/api/media/${key.split("/").map(encodeURIComponent).join("/")}`,
+      publicUrl: publicUrlForKey(key),
       mimeType: input.mimeType,
       sizeBytes: input.buffer.length,
+      folder: input.folder ?? null,
     };
   }
 }

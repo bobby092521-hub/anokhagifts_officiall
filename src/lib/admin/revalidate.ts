@@ -73,5 +73,6 @@ export function revalidateContentEntity(
   }
   if (entity === "settings") {
     revalidatePath("/");
+    revalidatePath("/", "layout");
   }
 }

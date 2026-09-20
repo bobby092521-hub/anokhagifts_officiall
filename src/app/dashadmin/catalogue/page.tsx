@@ -6,7 +6,7 @@ import { adminListCategories, adminListProducts } from "@/features/content/queri
 export default async function CatalogueOverviewPage() {
   await requirePermission(PERMISSIONS.CATALOGUE_PRODUCT_VIEW);
   const [products, categories] = await Promise.all([
-    adminListProducts(1, 5),
+    adminListProducts({ page: 1, pageSize: 5 }),
     adminListCategories(1, 5),
   ]);
 

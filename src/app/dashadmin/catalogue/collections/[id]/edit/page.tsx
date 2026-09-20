@@ -21,6 +21,7 @@ export default async function EditCollectionPage({ params }: Props) {
       title={`Edit · ${row.name}`}
       action={updateCollectionAction}
       archiveAction={archiveCollectionAction}
+      imageFolder="collections"
       showSeo
       initial={{
         id: row.id,

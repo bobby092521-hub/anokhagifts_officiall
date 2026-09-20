@@ -22,7 +22,7 @@ export default async function EditProductPage({ params }: Props) {
       occasions: { select: { occasionId: true } },
       recipients: { select: { recipientId: true } },
       variants: { orderBy: { sortOrder: "asc" } },
-      media: { orderBy: { sortOrder: "asc" } },
+      media: { orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }] },
     },
   });
   if (!product) notFound();

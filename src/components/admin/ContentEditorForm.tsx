@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import type { AdminActionState } from "@/lib/admin/action-utils";
 import { AdminFieldError, AdminFormFeedback } from "@/components/admin/AdminFormFeedback";
+import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { Button } from "@/components/ui/Button";
 import { SelectField, TextArea, TextField } from "@/components/ui/FormControls";
 
@@ -55,11 +56,24 @@ export function ContentEditorForm({
             {kind === "blog" ? (
               <TextArea label="Excerpt" name="excerpt" defaultValue={String(initial?.excerpt ?? "")} />
             ) : null}
-            <TextArea label="Content" name="content" required defaultValue={String(initial?.content ?? "")} />
+            <TextArea
+              label="Content"
+              name="content"
+              required
+              rows={kind === "page" ? 22 : 10}
+              className={kind === "page" ? "min-h-72 font-mono text-sm" : undefined}
+              hint={
+                kind === "page"
+                  ? "HTML is supported. Storefront pages render formatted HTML from this field."
+                  : undefined
+              }
+              defaultValue={String(initial?.content ?? "")}
+            />
             {kind === "blog" ? (
-              <TextField
-                label="Featured image URL"
+              <ImageUploadField
                 name="featuredImage"
+                label="Featured image"
+                folder="blog"
                 defaultValue={String(initial?.featuredImage ?? "")}
               />
             ) : null}
@@ -68,14 +82,16 @@ export function ContentEditorForm({
         {kind === "banner" && (
           <>
             <TextField label="Subtitle" name="subtitle" defaultValue={String(initial?.subtitle ?? "")} />
-            <TextField
-              label="Desktop image URL"
+            <ImageUploadField
               name="desktopImageUrl"
+              label="Desktop image"
+              folder="banner"
               defaultValue={String(initial?.desktopImageUrl ?? "")}
             />
-            <TextField
-              label="Mobile image URL"
+            <ImageUploadField
               name="mobileImageUrl"
+              label="Mobile image"
+              folder="banner"
               defaultValue={String(initial?.mobileImageUrl ?? "")}
             />
             <TextField label="CTA label" name="ctaLabel" defaultValue={String(initial?.ctaLabel ?? "")} />

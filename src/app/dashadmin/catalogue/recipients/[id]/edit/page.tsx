@@ -21,6 +21,7 @@ export default async function EditRecipientPage({ params }: Props) {
       title={`Edit · ${row.name}`}
       action={updateRecipientAction}
       archiveAction={archiveRecipientAction}
+      imageFolder="recipients"
       initial={{
         id: row.id,
         name: row.name,

@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
 import {
   buildPaginationMeta,
@@ -189,8 +190,35 @@ export async function getPublishedBlogSlugs(): Promise<string[]> {
 }
 
 /** Admin read-only listings — storefront-public fields only */
-export async function adminListProducts(page = 1, pageSize = 20) {
-  const where = { deletedAt: null };
+export type AdminProductListFilters = {
+  page?: number;
+  pageSize?: number;
+  name?: string;
+  code?: string;
+  categoryId?: string;
+  collectionId?: string;
+};
+
+export async function adminListProducts(filters: AdminProductListFilters = {}) {
+  const page = Math.max(1, filters.page ?? 1);
+  const pageSize = Math.min(200, Math.max(1, filters.pageSize ?? 20));
+  const name = filters.name?.trim();
+  const code = filters.code?.trim();
+  const categoryId = filters.categoryId?.trim();
+  const collectionId = filters.collectionId?.trim();
+
+  const where: Prisma.ProductWhereInput = {
+    deletedAt: null,
+    ...(name ? { name: { contains: name } } : {}),
+    ...(code ? { publicCode: { contains: code } } : {}),
+    ...(categoryId
+      ? { categories: { some: { categoryId } } }
+      : {}),
+    ...(collectionId
+      ? { collections: { some: { collectionId } } }
+      : {}),
+  };
+
   const [total, items] = await Promise.all([
     prisma.product.count({ where }),
     prisma.product.findMany({
@@ -204,13 +232,31 @@ export async function adminListProducts(page = 1, pageSize = 20) {
         basePrice: true,
         publishedAt: true,
         isPersonalizable: true,
+        categories: {
+          take: 1,
+          select: { category: { select: { name: true } } },
+        },
       },
       orderBy: { updatedAt: "desc" },
       skip: (page - 1) * pageSize,
       take: pageSize,
     }),
   ]);
-  return { items, ...buildPaginationMeta(total, page, pageSize) };
+
+  return {
+    items: items.map((item) => ({
+      id: item.id,
+      name: item.name,
+      slug: item.slug,
+      publicCode: item.publicCode,
+      status: item.status,
+      basePrice: item.basePrice,
+      publishedAt: item.publishedAt,
+      isPersonalizable: item.isPersonalizable,
+      categoryName: item.categories[0]?.category.name ?? null,
+    })),
+    ...buildPaginationMeta(total, page, pageSize),
+  };
 }
 
 export async function adminListCategories(page = 1, pageSize = 50) {
@@ -232,6 +278,24 @@ export async function adminListCategories(page = 1, pageSize = 50) {
     }),
   ]);
   return { items, ...buildPaginationMeta(total, page, pageSize) };
+}
+
+export async function adminListCollectionsForSelect() {
+  return prisma.collection.findMany({
+    where: { deletedAt: null },
+    select: { id: true, name: true, slug: true },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    take: 500,
+  });
+}
+
+export async function adminListCategoriesForSelect() {
+  return prisma.category.findMany({
+    where: { deletedAt: null },
+    select: { id: true, name: true, slug: true },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    take: 500,
+  });
 }
 
 export async function adminListPages(page = 1, pageSize = 50) {

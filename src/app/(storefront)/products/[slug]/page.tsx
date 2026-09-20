@@ -5,7 +5,7 @@ import { getSession } from "@/lib/auth/session";
 import { isCustomerSession } from "@/lib/auth/rbac";
 import { getPublishedTemplatesByVariant } from "@/lib/personalization/template";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
-import { SafeImage } from "@/components/catalogue/SafeImage";
+import { ProductImageGallery } from "@/components/catalogue/ProductImageGallery";
 import { ProductDetailPanel } from "@/components/catalogue/ProductDetailPanel";
 import { ProductGrid } from "@/components/catalogue/ProductListing";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: { params: Params }) {
       noIndex: true,
     });
   }
+  const primary = product.media.find((m) => m.isPrimary) ?? product.media[0];
   return buildPageMetadata({
     title: product.seoTitle ?? product.name,
     description:
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: { params: Params }) {
       product.shortDescription ??
       `Shop ${product.name} at ${BRAND.name}.`,
     path: `/products/${product.slug}`,
-    image: product.media[0]?.url,
+    image: primary?.url,
   });
 }
 
@@ -52,14 +53,20 @@ export default async function ProductPage({ params }: { params: Params }) {
       )
     : {};
 
-  const primaryImage = product.media.find((m) => m.isPrimary) ?? product.media[0];
+  const galleryImages = [...product.media]
+    .sort((a, b) => {
+      if (a.isPrimary !== b.isPrimary) return a.isPrimary ? -1 : 1;
+      return 0;
+    })
+    .slice(0, 7);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: product.shortDescription ?? product.description ?? undefined,
     sku: product.publicCode,
-    image: product.media.map((m) => m.url),
+    image: galleryImages.map((m) => m.url),
   };
 
   const specRows: Array<{ label: string; value: string }> = [];
@@ -86,38 +93,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       />
       <section className="container-brand pb-16 pt-4">
         <div className="grid gap-10 lg:grid-cols-2">
-          <div className="space-y-4">
-            <div className="relative aspect-square overflow-hidden rounded-brand-xl border border-soft-border bg-warm-ivory-deep">
-              {primaryImage ? (
-                <SafeImage
-                  src={primaryImage.url}
-                  alt={primaryImage.altText ?? product.name}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
-                />
-              ) : null}
-            </div>
-            {product.media.length > 1 ? (
-              <div className="grid grid-cols-4 gap-3">
-                {product.media.slice(0, 8).map((item) => (
-                  <div
-                    key={item.id}
-                    className="relative aspect-square overflow-hidden rounded-brand-md border border-soft-border"
-                  >
-                    <SafeImage
-                      src={item.url}
-                      alt={item.altText ?? product.name}
-                      fill
-                      sizes="120px"
-                      className="object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
-            ) : null}
-          </div>
+          <ProductImageGallery images={galleryImages} productName={product.name} />
           <div>
             <h1 className="font-heading text-hero text-brand-blue">{product.name}</h1>
             {product.shortDescription ? (

@@ -16,6 +16,7 @@ export default async function NewCategoryPage() {
     <TaxonomyForm
       title="New category"
       action={createCategoryAction}
+      imageFolder="category"
       showSeo
       parentOptions={categories.map((c) => ({ value: c.id, label: c.name }))}
     />

@@ -9,13 +9,19 @@ export default async function NewProductPage() {
   const options = await loadTaxonomyOptions();
 
   return (
-    <ProductForm
-      title="New product"
-      action={createProductAction}
-      categories={options.categories}
-      collections={options.collections}
-      occasions={options.occasions}
-      recipients={options.recipients}
-    />
+    <>
+      <ProductForm
+        title="New product"
+        action={createProductAction}
+        categories={options.categories}
+        collections={options.collections}
+        occasions={options.occasions}
+        recipients={options.recipients}
+      />
+      <p className="mt-6 rounded-brand-md border border-soft-border bg-white px-4 py-3 text-sm text-muted">
+        After you create the product, open Edit to upload the main image and up to 6 gallery
+        images.
+      </p>
+    </>
   );
 }

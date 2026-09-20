@@ -5,6 +5,12 @@ import {
   ProductGrid,
   SortSelect,
 } from "@/components/catalogue/ProductListing";
+import {
+  CatalogueFilterBar,
+  type ListingFilterOption,
+  type ListingFilterValues,
+  listingFilterQuery,
+} from "@/components/catalogue/CatalogueFilterBar";
 import type { ProductListResult } from "@/features/catalogue/types";
 import type { ProductSort } from "@/lib/pagination";
 import type { Crumb } from "@/components/layout/Breadcrumbs";
@@ -20,6 +26,8 @@ export function CatalogueListingPage({
   emptyTitle,
   emptyDescription,
   showSort = true,
+  filterOptions,
+  filterValues,
 }: {
   title: string;
   description?: string;
@@ -31,7 +39,17 @@ export function CatalogueListingPage({
   emptyTitle?: string;
   emptyDescription?: string;
   showSort?: boolean;
+  filterOptions?: {
+    categories: ListingFilterOption[];
+    collections: ListingFilterOption[];
+  };
+  filterValues?: ListingFilterValues;
 }) {
+  const mergedQuery = {
+    ...extraQuery,
+    ...(filterValues ? listingFilterQuery(filterValues) : {}),
+  };
+
   return (
     <div>
       <Breadcrumbs items={breadcrumbs} />
@@ -39,9 +57,23 @@ export function CatalogueListingPage({
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <SectionHeading align="left" title={title} description={description} />
           {showSort ? (
-            <SortSelect basePath={basePath} sort={sort} page={products.page} extraQuery={extraQuery} />
+            <SortSelect
+              basePath={basePath}
+              sort={sort}
+              page={products.page}
+              extraQuery={mergedQuery}
+            />
           ) : null}
         </div>
+        {filterOptions && filterValues ? (
+          <CatalogueFilterBar
+            basePath={basePath}
+            sort={sort}
+            categories={filterOptions.categories}
+            collections={filterOptions.collections}
+            values={filterValues}
+          />
+        ) : null}
         <div className="mt-10">
           <ProductGrid
             products={products.items}
@@ -54,7 +86,7 @@ export function CatalogueListingPage({
           page={products.page}
           totalPages={products.totalPages}
           sort={sort}
-          extraQuery={extraQuery}
+          extraQuery={mergedQuery}
         />
       </section>
     </div>

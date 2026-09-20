@@ -4,7 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Newsletter } from "@/components/layout/Newsletter";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 
-export function SiteShell({
+export async function SiteShell({
   children,
   showNewsletter = true,
 }: {

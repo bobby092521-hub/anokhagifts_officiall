@@ -2,7 +2,9 @@
 
 import { useActionState } from "react";
 import type { AdminActionState } from "@/lib/admin/action-utils";
+import type { MediaFolder } from "@/lib/media/storage";
 import { AdminFieldError, AdminFormFeedback } from "@/components/admin/AdminFormFeedback";
+import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { Button } from "@/components/ui/Button";
 import { SelectField, TextArea, TextField } from "@/components/ui/FormControls";
 
@@ -17,6 +19,7 @@ type TaxonomyFormProps = {
   title: string;
   action: (prev: AdminActionState, formData: FormData) => Promise<AdminActionState>;
   archiveAction?: (prev: AdminActionState, formData: FormData) => Promise<AdminActionState>;
+  imageFolder: MediaFolder;
   initial?: {
     id?: string;
     name?: string;
@@ -39,6 +42,7 @@ export function TaxonomyForm({
   title,
   action,
   archiveAction,
+  imageFolder,
   initial,
   showSeo = false,
   parentOptions,
@@ -64,7 +68,12 @@ export function TaxonomyForm({
           defaultValue={initial?.slug ?? ""}
         />
         <TextArea label="Description" name="description" defaultValue={initial?.description ?? ""} />
-        <TextField label="Image URL" name="imageUrl" defaultValue={initial?.imageUrl ?? ""} />
+        <ImageUploadField
+          name="imageUrl"
+          label="Image"
+          folder={imageFolder}
+          defaultValue={initial?.imageUrl ?? ""}
+        />
         <SelectField
           label="Status"
           name="status"
