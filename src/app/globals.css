@@ -29,7 +29,7 @@
   --container-max: 100%;
   --container-pad: 1rem;
   --container-pad-lg: 1.5rem;
-  --header-height: 4.5rem;
+  --header-height: 5rem;
 }
 
 @theme inline {

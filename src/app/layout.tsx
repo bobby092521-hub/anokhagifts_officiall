@@ -18,8 +18,8 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   metadataBase: new URL(BRAND.siteUrl),
   title: {
-    default: "Personalized Gifts & Photo Frames Online | Anokha Gift",
-    template: "%s | Anokha Gift",
+    default: "Personalized Gifts & Photo Frames Online | Anokha Gifts",
+    template: "%s | Anokha Gifts",
   },
   description:
     "Create thoughtful personalized gifts, photo frames and memorable keepsakes for birthdays, anniversaries, weddings and every special occasion.",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: BRAND.siteUrl,
     siteName: BRAND.name,
-    title: "Personalized Gifts & Photo Frames Online | Anokha Gift",
+    title: "Personalized Gifts & Photo Frames Online | Anokha Gifts",
     description:
       "Create thoughtful personalized gifts, photo frames and memorable keepsakes for birthdays, anniversaries, weddings and every special occasion.",
     images: [
@@ -38,21 +38,25 @@ export const metadata: Metadata = {
         url: "/anokhagift-logo.jpeg",
         width: 1200,
         height: 630,
-        alt: "Anokha Gift logo",
+        alt: "Anokha Gifts logo",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Personalized Gifts & Photo Frames Online | Anokha Gift",
+    title: "Personalized Gifts & Photo Frames Online | Anokha Gifts",
     description:
       "Create thoughtful personalized gifts, photo frames and memorable keepsakes for every special occasion.",
     images: ["/anokhagift-logo.jpeg"],
   },
   robots: { index: true, follow: true },
   icons: {
-    icon: [{ url: "/anokhagift-logo.jpeg", type: "image/jpeg" }],
-    apple: [{ url: "/anokhagift-logo.jpeg", type: "image/jpeg" }],
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/anokhagift-icon.png", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/anokhagift-icon.png", type: "image/png" }],
   },
 };
 

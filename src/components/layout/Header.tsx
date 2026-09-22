@@ -187,7 +187,7 @@ export function Header({
             >
               <Image
                 src="/anokhagift-logo.jpeg"
-                alt="Anokha Gift logo"
+                alt="Anokha Gifts logo"
                 width={52}
                 height={52}
                 className="h-11 w-11 shrink-0 rounded-full object-cover sm:h-12 sm:w-12"
@@ -198,7 +198,7 @@ export function Header({
                   Anokha
                 </span>
                 <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-brand-gold sm:text-xs">
-                  Gift
+                  Gifts
                 </span>
               </span>
             </Link>
@@ -245,8 +245,24 @@ export function Header({
             open ? "translate-x-0" : "-translate-x-full",
           )}
         >
-          <div className="flex items-center justify-between border-b border-soft-border px-4 py-4">
-            <p className="font-heading text-xl text-brand-blue">Menu</p>
+          <div className="flex items-center justify-between border-b border-soft-border px-4 py-3">
+            <div className="flex items-center gap-2">
+              <Image
+                src="/anokhagift-logo.jpeg"
+                alt="Anokha Gifts logo"
+                width={48}
+                height={48}
+                className="h-11 w-11 rounded-full object-cover"
+              />
+              <span>
+                <span className="block font-heading text-xl leading-none text-brand-blue">
+                  Anokha
+                </span>
+                <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-brand-gold">
+                  Gifts
+                </span>
+              </span>
+            </div>
             <button
               type="button"
               className="btn-tap inline-flex w-11 items-center justify-center rounded-full border border-soft-border bg-white text-charcoal"

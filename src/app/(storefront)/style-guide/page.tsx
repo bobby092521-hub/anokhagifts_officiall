@@ -64,13 +64,13 @@ export default function StyleGuidePage() {
         <div className="mt-6 flex flex-wrap items-center gap-8 rounded-brand-lg border border-soft-border bg-warm-ivory p-8">
           <Image
             src="/anokhagift-logo.jpeg"
-            alt="Anokha Gift primary logo"
+            alt="Anokha Gifts primary logo"
             width={180}
             height={180}
             className="rounded-brand-md"
           />
           <div>
-            <p className="font-heading text-4xl text-brand-blue">Anokha Gift</p>
+            <p className="font-heading text-4xl text-brand-blue">Anokha Gifts</p>
             <p className="mt-2 text-brand-emerald">
               Thoughtful Gifts • Happy Moments
             </p>
