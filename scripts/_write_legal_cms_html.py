@@ -4,8 +4,8 @@ from pathlib import Path
 OUT = Path(r"G:\anokhagift\content\cms-pages")
 OUT.mkdir(parents=True, exist_ok=True)
 
-SUPPORT = "info@anokhagift.com"
-PHONE = "+91 92 6607 0651"
+SUPPORT = "anokhagifts1@gmail.com"
+PHONE = "+918750416130"
 META = "A brand of Rising Bharat Technology · Effective 19 September 2026"
 
 
