@@ -5,6 +5,7 @@ import { sessionHasPermission } from "@/lib/auth/rbac";
 import type { AuthSession } from "@/lib/auth/types";
 import { PERMISSIONS } from "@/lib/auth/types";
 import { Button } from "@/components/ui/Button";
+import { AdminNavDrawer } from "@/components/admin/AdminNavDrawer";
 
 type NavItem = {
   href: string;
@@ -53,28 +54,24 @@ export function AdminShell({
 }) {
   const visibleNav = NAV.filter(
     (item) => !item.permission || sessionHasPermission(session, item.permission),
-  );
+  ).map(({ href, label }) => ({ href, label }));
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] text-charcoal">
       <div className="mx-auto flex min-h-screen max-w-[1400px]">
-        <aside className="hidden w-64 shrink-0 border-r border-soft-border bg-white p-4 md:block">
-          <p className="font-heading text-2xl text-brand-blue">{BRAND.name}</p>
-          <p className="mt-1 text-xs uppercase tracking-wider text-muted">
-            Dashadmin
-          </p>
-          <nav aria-label="Admin" className="mt-6 space-y-1">
-            {visibleNav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="btn-tap block rounded-brand-sm px-3 py-2 text-sm font-medium hover:bg-warm-ivory-deep hover:text-brand-blue"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="mt-8 space-y-3 border-t border-soft-border pt-4">
+        <aside className="hidden w-64 shrink-0 border-r border-soft-border bg-white md:flex md:flex-col md:p-4">
+          <div className="shrink-0">
+            <p className="font-heading text-2xl text-brand-blue">{BRAND.name}</p>
+            <p className="mt-1 text-xs uppercase tracking-wider text-muted">
+              Dashadmin
+            </p>
+          </div>
+
+          <div className="mt-6 flex min-h-0 flex-1 flex-col">
+            <AdminNavDrawer items={visibleNav} />
+          </div>
+
+          <div className="mt-6 shrink-0 space-y-3 border-t border-soft-border pt-4">
             <p className="text-sm text-muted">
               Signed in as{" "}
               <span className="font-semibold text-charcoal">{session.name}</span>
