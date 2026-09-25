@@ -541,6 +541,14 @@ async function seedCategories() {
       imageUrl: "/placeholders/category-hampers.svg",
       sortOrder: 6,
     },
+    {
+      slug: "chit-chat-book",
+      name: "Chit-Chat Book",
+      description:
+        "Personalized chit-chat books packed with prompts, memories and thoughtful conversations.",
+      imageUrl: "/placeholders/category-frames.svg",
+      sortOrder: 7,
+    },
   ] as const;
 
   for (const category of categories) {

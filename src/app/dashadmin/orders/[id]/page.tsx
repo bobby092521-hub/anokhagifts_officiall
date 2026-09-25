@@ -8,6 +8,8 @@ import { formatINR } from "@/lib/utils";
 import { buildPageMetadata } from "@/lib/seo";
 import { auditCheckoutEvent } from "@/lib/checkout/audit";
 import { getSession } from "@/lib/auth/session";
+import { getOrderCustomerPhotos } from "@/lib/personalization/order-photos";
+import { AdminOrderCustomerPhotos } from "@/components/admin/AdminOrderCustomerPhotos";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +40,16 @@ export default async function AdminOrderDetailPage({
       items: true,
       payments: true,
       statusHistory: { orderBy: { createdAt: "asc" } },
+      user: {
+        select: {
+          id: true,
+          publicCustomerCode: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          mobile: true,
+        },
+      },
     },
   });
   if (!order) notFound();
@@ -51,6 +63,8 @@ export default async function AdminOrderDetailPage({
     metadata: { orderNumber: order.orderNumber },
   });
 
+  const customerPhotos = await getOrderCustomerPhotos(order.items);
+
   return (
     <div className="space-y-6">
       <div>
@@ -63,6 +77,39 @@ export default async function AdminOrderDetailPage({
           {formatINR(Number(decimalToString(order.grandTotal) ?? 0))}
         </p>
       </div>
+
+      <section className="rounded-brand-md border border-soft-border bg-white p-4">
+        <h2 className="font-semibold">Customer</h2>
+        <dl className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="text-muted">Name</dt>
+            <dd className="font-medium text-charcoal">
+              {order.user
+                ? `${order.user.firstName} ${order.user.lastName}`
+                : order.customerNameSnapshot || "—"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted">Code</dt>
+            <dd className="font-medium text-charcoal">
+              {order.user?.publicCustomerCode ?? "—"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted">Email</dt>
+            <dd className="font-medium text-charcoal">
+              {order.user?.email ?? order.customerEmailSnapshot ?? "—"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted">Mobile</dt>
+            <dd className="font-medium text-charcoal">
+              {order.user?.mobile ?? order.customerMobileSnapshot ?? "—"}
+            </dd>
+          </div>
+        </dl>
+      </section>
+
       <section>
         <h2 className="font-semibold">Items</h2>
         <ul className="mt-2 space-y-2 text-sm">
@@ -74,6 +121,17 @@ export default async function AdminOrderDetailPage({
           ))}
         </ul>
       </section>
+
+      <section>
+        <h2 className="font-semibold">Customer photos for production</h2>
+        <p className="mt-1 text-sm text-muted">
+          Download these images to place on the customer&apos;s selected frames.
+        </p>
+        <div className="mt-3">
+          <AdminOrderCustomerPhotos photos={customerPhotos} />
+        </div>
+      </section>
+
       <section>
         <h2 className="font-semibold">Payments</h2>
         <ul className="mt-2 space-y-2 text-sm">

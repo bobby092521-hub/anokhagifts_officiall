@@ -14,7 +14,7 @@ import { generateIdempotencyKey } from "@/lib/checkout/attempt";
 export const dynamic = "force-dynamic";
 export const metadata = buildPageMetadata({
   title: "Payment",
-  description: "Pay securely with Razorpay or choose Cash on Delivery.",
+  description: "Pay securely with Razorpay.",
   path: "/checkout/payment",
   noIndex: true,
 });
@@ -45,19 +45,13 @@ export default async function CheckoutPaymentPage() {
         <h1 className="font-heading text-hero text-brand-blue">Payment</h1>
         <p className="mt-3 text-muted">
           Payable now: <strong>{formatINR(Number(breakdown.grandTotal))}</strong>. Card and UPI
-          details are collected only inside Razorpay Checkout.
+          details are collected only inside Razorpay Checkout. Cash on Delivery is not available.
         </p>
-        {!breakdown.cod.eligible ? (
-          <p className="mt-4 text-sm text-muted" role="status">
-            COD unavailable: {breakdown.cod.reasons.join(" ")}
-          </p>
-        ) : null}
         <div className="mt-8 max-w-xl">
           <CheckoutPaymentPanel
             pricingHash={breakdown.pricingHash}
             idempotencyKey={idempotencyKey}
             grandTotal={breakdown.grandTotal}
-            codEligible={breakdown.cod.eligible}
           />
         </div>
         <p className="mt-6 text-sm">

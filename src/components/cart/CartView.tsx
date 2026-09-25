@@ -228,10 +228,10 @@ export function CartView({ cart }: { cart: CartViewData }) {
           <span>Subtotal</span>
           <span className="text-brand-blue">{formatInr(cart.subtotal)}</span>
         </div>
-        <p className="mt-2 text-xs text-muted">Shipping and taxes calculated at checkout (Phase 6).</p>
-        <Button type="button" disabled className="mt-6 w-full">
-          Checkout coming in Phase 6
-        </Button>
+        <p className="mt-2 text-xs text-muted">Shipping and taxes calculated next.</p>
+        <ButtonLink href="/checkout" className="mt-6 w-full">
+          Enter shipping & billing details
+        </ButtonLink>
         <ButtonLink href="/shop" variant="outline" className="mt-3 w-full">
           Continue shopping
         </ButtonLink>

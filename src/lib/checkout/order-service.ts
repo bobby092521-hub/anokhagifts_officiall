@@ -15,6 +15,7 @@ import {
   generateGuestOrderAccessToken,
   hashGuestOrderAccessToken,
 } from "@/lib/checkout/guest-access";
+import { ensureCustomerFromCheckoutContact } from "@/lib/checkout/customer-from-order";
 import { deductInventoryForCod } from "@/lib/checkout/inventory";
 import {
   finalizeCouponReservation,
@@ -25,6 +26,21 @@ import { fingerprintGuest, markAttemptCompleted } from "@/lib/checkout/attempt";
 import { writeAuditLog } from "@/lib/auth/audit";
 
 type Db = Prisma.TransactionClient;
+
+async function resolveOrderUserId(input: {
+  db: Db;
+  identity: CartIdentity;
+  contact: ContactSnapshot;
+  shipping: AddressSnapshot;
+}): Promise<string | null> {
+  if (input.identity.kind === "customer") return input.identity.userId;
+  return ensureCustomerFromCheckoutContact({
+    db: input.db,
+    contact: input.contact,
+    shipping: input.shipping,
+    guestTokenHash: input.identity.tokenHash,
+  });
+}
 
 function generateOrderNumber(): string {
   const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
@@ -79,10 +95,17 @@ export async function createDraftOrderForOnlineCheckout(input: {
     guestAccessTokenHash = hashGuestOrderAccessToken(guestAccessToken);
   }
 
+  const userId = await resolveOrderUserId({
+    db: input.db,
+    identity: input.identity,
+    contact: input.contact,
+    shipping: input.shipping,
+  });
+
   const order = await input.db.order.create({
     data: {
       orderNumber: generateOrderNumber(),
-      userId: input.identity.kind === "customer" ? input.identity.userId : null,
+      userId,
       cartId: input.cart.id,
       checkoutAttemptId: input.attemptId,
       customerNameSnapshot: input.contact.fullName,
@@ -149,8 +172,7 @@ export async function createDraftOrderForOnlineCheckout(input: {
           newStatus: "DRAFT",
           reason: "checkout_started",
           isCustomerVisible: false,
-          changedByUserId:
-            input.identity.kind === "customer" ? input.identity.userId : null,
+          changedByUserId: userId,
         },
       },
     },
@@ -159,7 +181,7 @@ export async function createDraftOrderForOnlineCheckout(input: {
   await transitionOrderStatus(input.db, {
     orderId: order.id,
     to: "PENDING_PAYMENT",
-    changedByUserId: input.identity.kind === "customer" ? input.identity.userId : null,
+    changedByUserId: userId,
     reason: "awaiting_razorpay",
     isCustomerVisible: true,
   });
@@ -189,7 +211,7 @@ export async function createDraftOrderForOnlineCheckout(input: {
         categoryIds: l.categoryIds,
         lineSubtotal: toDecimal(l.lineSubtotal),
       })),
-      userId: input.identity.kind === "customer" ? input.identity.userId : null,
+      userId,
       excludeAttemptId: input.attemptId,
       db: input.db,
     });
@@ -197,7 +219,7 @@ export async function createDraftOrderForOnlineCheckout(input: {
       await reserveCoupon({
         couponId: coupon.coupon.id,
         checkoutAttemptId: input.attemptId,
-        userId: input.identity.kind === "customer" ? input.identity.userId : null,
+        userId,
         guestFingerprint:
           input.identity.kind === "guest"
             ? fingerprintGuest(input.identity.tokenHash)
@@ -245,6 +267,7 @@ export async function placeCodOrder(input: {
           orderNumber: existing.orderNumber,
           guestAccessToken: null as string | null,
           amountPayableOnDelivery: existing.grandTotal.toFixed(2),
+          userId: existing.userId,
         };
       }
 
@@ -270,12 +293,19 @@ export async function placeCodOrder(input: {
         guestAccessTokenHash = hashGuestOrderAccessToken(guestAccessToken);
       }
 
+      const userId = await resolveOrderUserId({
+        db,
+        identity: input.identity,
+        contact: input.contact,
+        shipping: input.shipping,
+      });
+
       const order =
         existing ??
         (await db.order.create({
           data: {
             orderNumber: generateOrderNumber(),
-            userId: input.identity.kind === "customer" ? input.identity.userId : null,
+            userId,
             cartId: input.cart.id,
             checkoutAttemptId: input.attemptId,
             customerNameSnapshot: input.contact.fullName,
@@ -343,8 +373,7 @@ export async function placeCodOrder(input: {
         await transitionOrderStatus(db, {
           orderId: order.id,
           to: "CONFIRMED",
-          changedByUserId:
-            input.identity.kind === "customer" ? input.identity.userId : null,
+          changedByUserId: userId,
           reason: "cod_placed",
           isCustomerVisible: true,
         });
@@ -379,7 +408,7 @@ export async function placeCodOrder(input: {
             categoryIds: l.categoryIds,
             lineSubtotal: toDecimal(l.lineSubtotal),
           })),
-          userId: input.identity.kind === "customer" ? input.identity.userId : null,
+          userId,
           excludeAttemptId: input.attemptId,
           db,
         });
@@ -387,7 +416,7 @@ export async function placeCodOrder(input: {
           await reserveCoupon({
             couponId: coupon.coupon.id,
             checkoutAttemptId: input.attemptId,
-            userId: input.identity.kind === "customer" ? input.identity.userId : null,
+            userId,
             guestFingerprint:
               input.identity.kind === "guest"
                 ? fingerprintGuest(input.identity.tokenHash)
@@ -397,7 +426,7 @@ export async function placeCodOrder(input: {
           await finalizeCouponReservation({
             checkoutAttemptId: input.attemptId,
             orderId: order.id,
-            userId: input.identity.kind === "customer" ? input.identity.userId : null,
+            userId,
             db,
           });
         }
@@ -414,11 +443,12 @@ export async function placeCodOrder(input: {
         orderNumber: order.orderNumber,
         guestAccessToken,
         amountPayableOnDelivery: input.breakdown.grandTotal,
+        userId,
       };
     });
 
     await writeAuditLog({
-      actorId: input.identity.kind === "customer" ? input.identity.userId : null,
+      actorId: result.userId,
       action: "CREATE",
       entityType: "Order",
       entityId: result.orderId,

@@ -20,6 +20,7 @@ export type CartActionState = {
   ok?: boolean;
   message?: string;
   priceChanged?: boolean;
+  redirectTo?: string;
 };
 
 function revalidateCartPaths() {
@@ -57,7 +58,12 @@ export async function addToCartAction(
 
   if (!result.ok) return { error: result.error };
   revalidateCartPaths();
-  return { ok: true, message: result.message ?? "Added to cart." };
+  const goCheckout = formData.get("goCheckout") === "1" || formData.get("goCheckout") === "true";
+  return {
+    ok: true,
+    message: result.message ?? "Added to cart.",
+    redirectTo: goCheckout ? "/checkout/address" : "/cart",
+  };
 }
 
 export async function updateCartQuantityAction(

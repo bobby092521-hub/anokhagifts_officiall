@@ -12,7 +12,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { buildPageMetadata, jsonLdScript } from "@/lib/seo";
 import { BRAND } from "@/lib/brand";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 type Params = Promise<{ slug: string }>;
 

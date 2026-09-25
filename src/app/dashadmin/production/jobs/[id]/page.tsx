@@ -8,6 +8,8 @@ import {
   completeProductionJobAction,
   updateProductionJobStatusAction,
 } from "@/app/actions/admin/production";
+import { getOrderCustomerPhotos } from "@/lib/personalization/order-photos";
+import { AdminOrderCustomerPhotos } from "@/components/admin/AdminOrderCustomerPhotos";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +43,8 @@ export default async function ProductionJobDetailPage({
   });
   if (!job) notFound();
 
+  const customerPhotos = await getOrderCustomerPhotos([job.orderItem]);
+
   return (
     <div>
       <Link href="/dashadmin/production/jobs" className="text-sm text-brand-blue hover:underline">
@@ -60,12 +64,29 @@ export default async function ProductionJobDetailPage({
         <p className="mt-4 text-sm text-muted">Notes: {job.internalNotes}</p>
       ) : null}
 
-      <form action={updateProductionJobStatusAction} className="mt-8 max-w-md space-y-3 rounded-lg border p-4">
+      <section className="mt-6">
+        <h2 className="font-semibold">Customer photos</h2>
+        <p className="mt-1 text-sm text-muted">
+          Use these images on the customer&apos;s selected frame.
+        </p>
+        <div className="mt-3">
+          <AdminOrderCustomerPhotos photos={customerPhotos} />
+        </div>
+      </section>
+
+      <form
+        action={updateProductionJobStatusAction}
+        className="mt-8 max-w-md space-y-3 rounded-lg border p-4"
+      >
         <input type="hidden" name="jobId" value={job.id} />
         <input type="hidden" name="publicId" value={job.publicId} />
         <label className="block text-sm">
           New status
-          <input name="status" className="mt-1 w-full rounded border px-2 py-1" placeholder="IN_PRODUCTION" />
+          <input
+            name="status"
+            className="mt-1 w-full rounded border px-2 py-1"
+            placeholder="IN_PRODUCTION"
+          />
         </label>
         <label className="block text-sm">
           Reason
@@ -73,14 +94,21 @@ export default async function ProductionJobDetailPage({
         </label>
         <label className="block text-sm">
           Internal notes
-          <textarea name="internalNotes" className="mt-1 w-full rounded border px-2 py-1" rows={2} />
+          <textarea
+            name="internalNotes"
+            className="mt-1 w-full rounded border px-2 py-1"
+            rows={2}
+          />
         </label>
         <button type="submit" className="rounded bg-brand-blue px-4 py-2 text-sm text-white">
           Update status
         </button>
       </form>
 
-      <form action={completeProductionJobAction} className="mt-4 max-w-md space-y-2 rounded-lg border p-4">
+      <form
+        action={completeProductionJobAction}
+        className="mt-4 max-w-md space-y-2 rounded-lg border p-4"
+      >
         <input type="hidden" name="jobId" value={job.id} />
         <label className="block text-sm">
           Complete reason

@@ -31,7 +31,8 @@ export async function uploadPersonalizationImageAction(
   formData: FormData,
 ): Promise<PersonalizationActionState> {
   const identity = await resolveCartIdentity();
-  const fieldCode = String(formData.get("fieldCode") ?? "").slice(0, 80);
+
+  const fieldCode = String(formData.get("fieldCode") ?? "customerPhotos").slice(0, 80);
   const file = formData.get("file");
   if (!fieldCode) return { error: "Missing field." };
   if (!(file instanceof File) || file.size === 0) {

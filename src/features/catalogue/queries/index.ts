@@ -56,11 +56,11 @@ function orderByForSort(
       return [{ basePrice: "asc" }, { name: "asc" }];
     case "price-desc":
       return [{ basePrice: "desc" }, { name: "asc" }];
-    case "name-asc":
-      return [{ name: "asc" }];
     case "featured":
-    default:
       return [{ isFeatured: "desc" }, { publishedAt: "desc" }, { name: "asc" }];
+    case "name-asc":
+    default:
+      return [{ name: "asc" }, { publishedAt: "asc" }];
   }
 }
 
@@ -128,7 +128,7 @@ export async function getCollectionProducts(
 ): Promise<ProductListResult> {
   const page = opts.page ?? 1;
   const pageSize = opts.take ?? opts.pageSize ?? DEFAULT_PAGE_SIZE;
-  const sort = opts.sort ?? "featured";
+  const sort = opts.sort ?? "name-asc";
   return listProducts(
     { collections: { some: { collection: { slug: collectionSlug, status: "ACTIVE", deletedAt: null } } } },
     { page, pageSize, sort },
@@ -395,7 +395,7 @@ export async function searchProducts(
 export async function getHomepageCatalogue() {
   const [categories, occasions, recipients, bestsellers, newArrivals] =
     await Promise.all([
-      getFeaturedCategories(6),
+      getFeaturedCategories(7),
       getActiveOccasions(6),
       getActiveRecipients(6),
       getBestsellers(8),

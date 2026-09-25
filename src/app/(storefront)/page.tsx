@@ -12,6 +12,13 @@ import { WhyLoveAnokha } from "@/components/home/WhyLoveAnokha";
 import { Testimonials } from "@/components/home/Testimonials";
 import { BlogPreview } from "@/components/home/BlogPreview";
 import { InstagramGallery } from "@/components/home/InstagramGallery";
+import {
+  DEFAULT_INSTAGRAM_PROFILE_URL,
+  DEFAULT_INSTAGRAM_USERNAME,
+  getInstagramFeed,
+  parseInstagramUsername,
+  profileUrlForUsername,
+} from "@/lib/instagram/feed";
 
 export const revalidate = 300;
 
@@ -20,17 +27,31 @@ export default async function HomePage() {
   let catalogue: Awaited<ReturnType<typeof getHomepageCatalogue>> | null = null;
   let banners: Awaited<ReturnType<typeof getActiveBanners>> = [];
   let blogPreview: Awaited<ReturnType<typeof getPublishedBlogPosts>>["items"] = [];
+  let instagramUsername = DEFAULT_INSTAGRAM_USERNAME;
+  let instagramProfileUrl = DEFAULT_INSTAGRAM_PROFILE_URL;
+  let instagramItems: Awaited<ReturnType<typeof getInstagramFeed>>["items"] = [];
 
   try {
-    const [catalogueResult, bannersResult, , blogResult] = await Promise.all([
+    const [catalogueResult, bannersResult, settings, blogResult] = await Promise.all([
       getHomepageCatalogue(),
       getActiveBanners(5),
       getPublicSiteSettings(),
-      getPublishedBlogPosts({ page: 1, pageSize: 3 }),
+      getPublishedBlogPosts({ page: 1, pageSize: 4 }),
     ]);
     catalogue = catalogueResult;
     banners = bannersResult;
     blogPreview = blogResult.items;
+    instagramUsername = parseInstagramUsername(settings.social_instagram);
+    instagramProfileUrl = profileUrlForUsername(instagramUsername);
+
+    const feed = await getInstagramFeed({
+      username: instagramUsername,
+      limit: 6,
+      refreshIfStaleHours: 12,
+    });
+    instagramItems = feed.items;
+    instagramProfileUrl = feed.profileUrl || instagramProfileUrl;
+    instagramUsername = feed.username || instagramUsername;
   } catch (err) {
     console.error("[homepage] catalogue load failed", err);
     loadError =
@@ -62,8 +83,15 @@ export default async function HomePage() {
       {catalogue ? <GiftsByRecipient recipients={catalogue.recipients} /> : null}
       <WhyLoveAnokha />
       <Testimonials />
-      <BlogPreview posts={blogPreview} />
-      <InstagramGallery />
+      <BlogPreview
+        posts={blogPreview}
+        coverProducts={catalogue?.bestsellers ?? []}
+      />
+      <InstagramGallery
+        items={instagramItems}
+        profileUrl={instagramProfileUrl}
+        username={instagramUsername}
+      />
     </>
   );
 }

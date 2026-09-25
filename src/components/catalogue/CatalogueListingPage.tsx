@@ -1,7 +1,7 @@
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import {
-  CataloguePagination,
+  // CataloguePagination,
   ProductGrid,
   SortSelect,
 } from "@/components/catalogue/ProductListing";
@@ -81,6 +81,7 @@ export function CatalogueListingPage({
             emptyDescription={emptyDescription}
           />
         </div>
+        {/* Pagination hidden on storefront list pages
         <CataloguePagination
           basePath={basePath}
           page={products.page}
@@ -88,6 +89,7 @@ export function CatalogueListingPage({
           sort={sort}
           extraQuery={mergedQuery}
         />
+        */}
       </section>
     </div>
   );

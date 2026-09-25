@@ -15,6 +15,8 @@ const LABELS: Record<(typeof PUBLIC_SETTING_KEYS)[number], string> = {
   business_hours: "Business hours",
   social_instagram: "Instagram URL",
   social_facebook: "Facebook URL",
+  social_youtube: "YouTube URL",
+  social_pinterest: "Pinterest URL",
   footer_text: "Footer text",
   public_address: "Public address",
   default_seo_title: "Default SEO title",

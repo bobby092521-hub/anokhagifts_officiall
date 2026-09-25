@@ -1,12 +1,10 @@
 "use client";
 
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   createRazorpayCheckoutAction,
-  placeCodCheckoutAction,
   verifyRazorpayCallbackAction,
-  type CheckoutActionState,
 } from "@/app/actions/checkout";
 import { Button } from "@/components/ui/Button";
 
@@ -35,34 +33,22 @@ export function CheckoutPaymentPanel({
   pricingHash,
   idempotencyKey,
   grandTotal,
-  codEligible,
 }: {
   pricingHash: string;
   idempotencyKey: string;
   grandTotal: string;
-  codEligible: boolean;
+  /** @deprecated COD is disabled — kept optional for compatibility */
+  codEligible?: boolean;
 }) {
   const router = useRouter();
-  const [ack, setAck] = useState(false);
+  const [ack, setAck] = useState(true);
   const [onlineMessage, setOnlineMessage] = useState<string | null>(null);
   const [pendingOnline, startOnline] = useTransition();
-  const formRef = useRef<HTMLFormElement>(null);
-
-  const [codState, codAction, codPending] = useActionState<CheckoutActionState, FormData>(
-    placeCodCheckoutAction,
-    {},
-  );
-  const [, verifyAction] = useActionState<CheckoutActionState, FormData>(
-    verifyRazorpayCallbackAction,
-    {},
-  );
-
-  const message = onlineMessage ?? codState.error ?? null;
 
   async function startRazorpay() {
     setOnlineMessage(null);
     if (!ack) {
-      setOnlineMessage("Please acknowledge personalization previews before payment.");
+      setOnlineMessage("Please confirm your order details before payment.");
       return;
     }
     const fd = new FormData();
@@ -94,17 +80,31 @@ export function CheckoutPaymentPanel({
           razorpay_payment_id: string;
           razorpay_signature: string;
         }) => {
-          const verifyFd = new FormData();
-          verifyFd.set("attemptPublicId", attemptPublicId);
-          verifyFd.set("razorpay_order_id", response.razorpay_order_id);
-          verifyFd.set("razorpay_payment_id", response.razorpay_payment_id);
-          verifyFd.set("razorpay_signature", response.razorpay_signature);
-          void verifyAction(verifyFd);
+          void (async () => {
+            const verifyFd = new FormData();
+            verifyFd.set("attemptPublicId", attemptPublicId);
+            verifyFd.set("razorpay_order_id", response.razorpay_order_id);
+            verifyFd.set("razorpay_payment_id", response.razorpay_payment_id);
+            verifyFd.set("razorpay_signature", response.razorpay_signature);
+            const verified = await verifyRazorpayCallbackAction({}, verifyFd);
+            if (verified.ok && verified.redirectTo) {
+              router.push(verified.redirectTo);
+              return;
+            }
+            if (verified.ok && verified.orderNumber) {
+              router.push(
+                `/order-confirmation/${encodeURIComponent(verified.orderNumber)}`,
+              );
+              return;
+            }
+            setOnlineMessage(verified.error ?? "Payment verification failed. Please try again.");
+            router.push(`/checkout/result?attempt=${encodeURIComponent(attemptPublicId)}`);
+          })();
         },
         modal: {
           ondismiss: () => {
             setOnlineMessage(
-              "Payment was not completed. If money was deducted, it will be verified automatically — check status shortly.",
+              "Payment was not completed. You can try Pay now again — if money was deducted it will be verified automatically.",
             );
             router.push(`/checkout/result?attempt=${encodeURIComponent(attemptPublicId)}`);
           },
@@ -116,9 +116,12 @@ export function CheckoutPaymentPanel({
 
   return (
     <div className="space-y-6">
-      {message ? (
-        <div role="alert" className="rounded-brand-sm border border-amber-200 bg-amber-50 px-4 py-3 text-sm">
-          {message}
+      {onlineMessage ? (
+        <div
+          role="alert"
+          className="rounded-brand-sm border border-amber-200 bg-amber-50 px-4 py-3 text-sm"
+        >
+          {onlineMessage}
         </div>
       ) : null}
 
@@ -130,39 +133,23 @@ export function CheckoutPaymentPanel({
           onChange={(e) => setAck(e.target.checked)}
         />
         <span>
-          I confirm that personalization previews (where applicable) are approved and match what I
-          want produced.
+          I confirm my photos/order details are correct and ready for production.
         </span>
       </label>
 
-      <div className="space-y-3">
-        <Button
-          type="button"
-          variant="secondary"
-          disabled={pendingOnline || !ack}
-          onClick={() => void startRazorpay()}
-          className="w-full"
-        >
-          {pendingOnline ? "Starting Razorpay…" : `Pay ₹${grandTotal} online`}
-        </Button>
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={pendingOnline || !ack}
+        onClick={() => void startRazorpay()}
+        className="w-full uppercase tracking-wide"
+      >
+        {pendingOnline ? "Starting Razorpay…" : `Pay now · ₹${grandTotal}`}
+      </Button>
 
-        <form ref={formRef} action={codAction} className="space-y-3">
-          <input type="hidden" name="pricingHash" value={pricingHash} />
-          <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
-          {ack ? <input type="hidden" name="previewAck" value="on" /> : null}
-          <Button
-            type="submit"
-            variant="outline"
-            disabled={!codEligible || codPending || !ack}
-            className="w-full"
-          >
-            {codPending ? "Placing COD order…" : "Place Cash on Delivery order"}
-          </Button>
-        </form>
-      </div>
       <p className="text-xs text-muted">
-        Anokha Gift never collects card numbers, CVV or UPI PIN. Sensitive payment data stays in
-        Razorpay-hosted Checkout.
+        Pay securely with UPI, cards or netbanking via Razorpay. Cash on Delivery is not available.
+        Anokha Gift never collects card numbers, CVV or UPI PIN.
       </p>
     </div>
   );

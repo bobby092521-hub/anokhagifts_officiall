@@ -20,6 +20,7 @@ const FOLDER_PERMISSIONS: Record<MediaFolder, string[]> = {
   occasions: [PERMISSIONS.CATALOGUE_OCCASION_MANAGE],
   recipients: [PERMISSIONS.CATALOGUE_RECIPIENT_MANAGE],
   blog: [PERMISSIONS.CONTENT_BLOG_MANAGE],
+  instagram: [PERMISSIONS.CONTENT_BANNER_MANAGE],
 };
 
 async function assertFolderPermission(folder: MediaFolder) {

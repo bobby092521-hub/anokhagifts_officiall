@@ -20,6 +20,10 @@ export function safeCustomerNext(candidate: string | null | undefined): string {
   if (
     path.startsWith("/account") ||
     path.startsWith("/track-order") ||
+    path.startsWith("/products/") ||
+    path.startsWith("/cart") ||
+    path.startsWith("/checkout") ||
+    path.startsWith("/wishlist") ||
     path === "/"
   ) {
     return path;

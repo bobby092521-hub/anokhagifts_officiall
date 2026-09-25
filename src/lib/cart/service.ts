@@ -17,6 +17,10 @@ import {
 } from "@/lib/cart/context";
 import { identityOwnsPersonalizationResource } from "@/lib/personalization/access";
 import {
+  assertCustomerPhotosOwned,
+  extractCustomerPhotos,
+} from "@/lib/personalization/photos";
+import {
   computeCustomizationFingerprint,
   hashPersonalizationData,
 } from "@/lib/cart/fingerprint";
@@ -129,21 +133,34 @@ export async function addToCart(input: AddToCartInput): Promise<CartActionResult
     const { product, variant, publishedTemplate } = sellable;
     let templateId = input.templateId ?? null;
     let personalizationCharge = new Prisma.Decimal(0);
+    const personalizationData = (input.personalizationData ?? {}) as Record<string, unknown>;
+    const customerPhotos = extractCustomerPhotos(personalizationData);
+    const { identity, cartId } = await getOrCreateActiveCart();
 
     if (product.isPersonalizable) {
-      if (!publishedTemplate) {
-        return { ok: false, error: "Personalization is not configured for this product." };
-      }
-      if (templateId && templateId !== publishedTemplate.id) {
-        return { ok: false, error: "Invalid personalization template." };
-      }
-      templateId = publishedTemplate.id;
-      personalizationCharge = publishedTemplate.personalizationCharge;
-      if (!input.previewApproved || !input.previewPublicId) {
-        return {
-          ok: false,
-          error: "Please generate and approve a personalization preview before adding to cart.",
-        };
+      const photosOk = await assertCustomerPhotosOwned(customerPhotos, identity);
+      if (!photosOk.ok) return photosOk;
+
+      if (publishedTemplate) {
+        if (templateId && templateId !== publishedTemplate.id) {
+          return { ok: false, error: "Invalid personalization template." };
+        }
+        templateId = publishedTemplate.id;
+        personalizationCharge = publishedTemplate.personalizationCharge;
+
+        // Prefer explicit approved preview when provided; otherwise allow photo-upload checkout.
+        if (input.previewApproved && input.previewPublicId) {
+          const previewOk = await assertPreviewApproved({
+            previewPublicId: input.previewPublicId,
+            templateId,
+            personalizationData,
+            identity,
+          });
+          if (!previewOk.ok) return previewOk;
+        }
+      } else {
+        templateId = null;
+        personalizationCharge = new Prisma.Decimal(0);
       }
     } else {
       templateId = null;
@@ -152,14 +169,17 @@ export async function addToCart(input: AddToCartInput): Promise<CartActionResult
     const giftMessage = normalizeGiftMessage(input.giftMessage);
     const giftWrapping = Boolean(input.giftWrapping);
     const giftWrapCharge = giftWrapping ? await loadGiftWrapCharge() : new Prisma.Decimal(0);
-    const personalizationData = product.isPersonalizable
-      ? (input.personalizationData ?? {})
+    const storedPersonalization = product.isPersonalizable
+      ? {
+          ...personalizationData,
+          customerPhotos,
+        }
       : null;
     const fingerprint = computeCustomizationFingerprint({
       productId: product.id,
       variantId: variant.id,
       templateId,
-      personalization: personalizationData,
+      personalization: storedPersonalization,
       giftWrapping,
       giftMessage,
     });
@@ -171,18 +191,6 @@ export async function addToCart(input: AddToCartInput): Promise<CartActionResult
       giftWrapCharge,
       giftWrapping,
     });
-
-    const { identity, cartId } = await getOrCreateActiveCart();
-
-    if (product.isPersonalizable && templateId && input.previewPublicId) {
-      const previewOk = await assertPreviewApproved({
-        previewPublicId: input.previewPublicId,
-        templateId,
-        personalizationData: personalizationData ?? {},
-        identity,
-      });
-      if (!previewOk.ok) return previewOk;
-    }
 
     await prisma.$transaction(async (tx) => {
       const existing = await tx.cartItem.findUnique({
@@ -221,14 +229,19 @@ export async function addToCart(input: AddToCartInput): Promise<CartActionResult
             giftWrapChargeSnapshot: priced.giftWrapCharge,
             priceCalculatedAt: new Date(),
             personalizationData:
-              personalizationData === null
+              storedPersonalization === null
                 ? Prisma.JsonNull
-                : (personalizationData as Prisma.InputJsonValue),
-            personalizationDataHash: personalizationData
-              ? hashPersonalizationData(personalizationData)
+                : (storedPersonalization as Prisma.InputJsonValue),
+            personalizationDataHash: storedPersonalization
+              ? hashPersonalizationData(storedPersonalization)
               : null,
             personalizationPreviewRef: input.previewPublicId ?? null,
-            previewApprovedAt: input.previewApproved ? new Date() : null,
+            previewApprovedAt:
+              input.previewApproved && input.previewPublicId
+                ? new Date()
+                : product.isPersonalizable && customerPhotos.length > 0
+                  ? new Date()
+                  : null,
             customizationFingerprint: fingerprint,
             giftWrapping,
             giftMessage,
@@ -238,7 +251,14 @@ export async function addToCart(input: AddToCartInput): Promise<CartActionResult
     });
 
     await touchCart(cartId, identity);
-    return { ok: true, cartId, message: "Added to cart." };
+    return {
+      ok: true,
+      cartId,
+      message:
+        customerPhotos.length > 0
+          ? `Added to cart with ${customerPhotos.length} photo${customerPhotos.length === 1 ? "" : "s"}.`
+          : "Added to cart.",
+    };
   } catch (err) {
     return {
       ok: false,

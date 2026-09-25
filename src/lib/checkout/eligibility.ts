@@ -7,6 +7,10 @@ import { CART_CURRENCY, MAX_CART_LINE_QUANTITY, MAX_GIFT_MESSAGE_LENGTH } from "
 import type { CartIdentity } from "@/lib/cart/context";
 import { hashPersonalizationData } from "@/lib/cart/fingerprint";
 import { identityOwnsPersonalizationResource } from "@/lib/personalization/access";
+import {
+  assertCustomerPhotosOwned,
+  extractCustomerPhotos,
+} from "@/lib/personalization/photos";
 import { CHECKOUT_CURRENCY } from "@/lib/checkout/config";
 
 export type CheckoutBlockingError = {
@@ -86,6 +90,19 @@ async function assertPreviewStillValid(
   identity: CartIdentity,
 ): Promise<CheckoutBlockingError | null> {
   if (!item.product.isPersonalizable) return null;
+
+  const data = (item.personalizationData as Record<string, unknown> | null) ?? {};
+  const photos = extractCustomerPhotos(data);
+
+  // Photo-upload personalization (Framebazaar-style): no template preview required.
+  if (photos.length > 0) {
+    const photosOk = await assertCustomerPhotosOwned(photos, identity);
+    if (!photosOk.ok) {
+      return err("PHOTOS_INVALID", photosOk.error, item.id);
+    }
+    return null;
+  }
+
   if (!item.templateId || !item.template) {
     return err("PERSONALIZATION_TEMPLATE", "Personalization template is missing.", item.id);
   }
@@ -110,7 +127,6 @@ async function assertPreviewStillValid(
   if (!preview.approvedAt) {
     return err("PREVIEW_NOT_APPROVED", "Personalization preview is not approved.", item.id);
   }
-  const data = (item.personalizationData as Record<string, unknown> | null) ?? {};
   const dataHash = hashPersonalizationData(data);
   if (preview.sourceDataHash !== dataHash || item.personalizationDataHash !== dataHash) {
     return err(

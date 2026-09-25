@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { getPublicSiteSettings } from "@/features/content/queries";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { BRAND } from "@/lib/brand";
 import { FOOTER_LINKS } from "@/lib/navigation";
 
@@ -22,32 +22,19 @@ export async function Footer() {
   if (settings.social_facebook?.trim()) {
     social.push({ href: settings.social_facebook.trim(), label: "Facebook" });
   }
+  if (settings.social_youtube?.trim()) {
+    social.push({ href: settings.social_youtube.trim(), label: "YouTube" });
+  }
+  if (settings.social_pinterest?.trim()) {
+    social.push({ href: settings.social_pinterest.trim(), label: "Pinterest" });
+  }
 
   return (
     <footer className="border-t border-soft-border bg-surface-deep text-white">
       <div className="container-brand grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-5">
         <div className="lg:col-span-2">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-3"
-            aria-label={`${BRAND.name} home`}
-          >
-            <Image
-              src="/anokhagift-logo.jpeg"
-              alt="Anokha Gifts logo"
-              width={56}
-              height={56}
-              className="h-14 w-14 shrink-0 rounded-full object-cover"
-            />
-            <span>
-              <span className="block font-heading text-3xl leading-none text-white">
-                {BRAND.name}
-              </span>
-              <span className="mt-1.5 block text-sm text-brand-gold">
-                {BRAND.tagline}
-              </span>
-            </span>
-          </Link>
+          <BrandLogo size="lg" onDark wordmarkAlwaysVisible />
+          <p className="mt-2 text-sm text-brand-gold">{BRAND.tagline}</p>
           <p className="mt-5 max-w-md text-sm leading-relaxed text-white/75">{blurb}</p>
           {social.length ? (
             <ul className="mt-5 flex flex-wrap gap-3">

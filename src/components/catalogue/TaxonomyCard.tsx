@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export function TaxonomyCard({
   item,
-  aspect = "square",
+  aspect = "portrait",
 }: {
   item: CatalogueTaxonomyItem;
   aspect?: "square" | "portrait";
@@ -17,16 +17,19 @@ export function TaxonomyCard({
     >
       <div
         className={cn(
-          "relative overflow-hidden bg-warm-ivory-deep",
-          aspect === "portrait" ? "aspect-[4/5]" : "aspect-[5/4]",
+          "relative w-full overflow-hidden bg-warm-ivory-deep",
+          // Taller responsive frame so portrait product shots are not clipped
+          aspect === "square"
+            ? "aspect-square min-h-[9.5rem] sm:min-h-[11rem]"
+            : "aspect-[3/4] min-h-[11rem] sm:min-h-[13rem] lg:min-h-[14.5rem]",
         )}
       >
         <SafeImage
           src={item.imageUrl}
           alt={item.name}
           fill
-          sizes="(max-width: 768px) 45vw, 16vw"
-          className="object-cover transition duration-500 group-hover:scale-[1.04]"
+          sizes="(max-width: 768px) 45vw, (max-width: 1280px) 20vw, 16vw"
+          className="object-contain object-center p-2 sm:p-2.5 transition duration-500 group-hover:scale-[1.03]"
         />
       </div>
 

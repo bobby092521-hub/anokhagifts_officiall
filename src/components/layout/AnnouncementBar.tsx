@@ -2,14 +2,6 @@ import Link from "next/link";
 import { getPublicSiteSettings } from "@/features/content/queries";
 import { ANNOUNCEMENTS } from "@/lib/navigation";
 
-function whatsappHref(mobile: string | undefined): string | null {
-  if (!mobile?.trim()) return null;
-  const digits = mobile.replace(/\D/g, "");
-  if (digits.length < 10) return null;
-  const withCountry = digits.length === 10 ? `91${digits}` : digits;
-  return `https://wa.me/${withCountry}`;
-}
-
 function isExternal(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
@@ -40,10 +32,18 @@ function FacebookIcon({ className }: { className?: string }) {
   );
 }
 
-function WhatsAppIcon({ className }: { className?: string }) {
+function YoutubeIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
-      <path d="M12.04 2C6.58 2 2.15 6.4 2.15 11.84c0 1.98.58 3.83 1.58 5.4L2 22l4.9-1.63a9.9 9.9 0 0 0 5.14 1.41h.01c5.46 0 9.89-4.4 9.89-9.84C21.94 6.4 17.5 2 12.04 2zm5.76 13.9c-.24.68-1.4 1.25-1.93 1.33-.5.08-1.13.11-1.82-.11-.42-.14-.96-.31-1.65-.61-2.9-1.25-4.78-4.17-4.93-4.36-.14-.2-1.19-1.58-1.19-3.02 0-1.44.75-2.15 1.02-2.44.27-.3.59-.37.79-.37h.58c.19 0 .44-.07.69.53.26.62.88 2.15.96 2.3.08.16.13.34.03.54-.1.2-.15.33-.3.5-.15.18-.31.39-.45.53-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.31 2.37 1.46.3.15.47.12.65-.07.18-.2.75-.87.95-1.17.2-.3.4-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.22.57.35.08.12.08.71-.16 1.39z" />
+      <path d="M23.5 7.2a3 3 0 0 0-2.1-2.1C19.5 4.6 12 4.6 12 4.6s-7.5 0-9.4.5A3 3 0 0 0 .5 7.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-4.8zM9.8 15.5v-7l6.2 3.5-6.2 3.5z" />
+    </svg>
+  );
+}
+
+function PinterestIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
+      <path d="M12 2C6.5 2 2 6.5 2 12c0 4.2 2.6 7.8 6.3 9.2-.1-.8-.2-2 0-2.9.2-.8 1.3-5.4 1.3-5.4s-.3-.7-.3-1.6c0-1.5.9-2.6 2-2.6.9 0 1.4.7 1.4 1.5 0 .9-.6 2.3-.9 3.5-.3 1.1.5 1.9 1.5 1.9 1.8 0 3.2-1.9 3.2-4.7 0-2.4-1.8-4.2-4.3-4.2-2.9 0-4.6 2.2-4.6 4.4 0 .9.3 1.8.8 2.3.1.1.1.2.1.3l-.3 1.1c0 .2-.2.2-.3.1-1.3-.6-2.1-2.5-2.1-4 0-3.3 2.4-6.3 6.8-6.3 3.6 0 6.4 2.6 6.4 6 0 3.6-2.3 6.5-5.4 6.5-1.1 0-2-.5-2.4-1.2l-.7 2.5c-.2.9-.9 2-1.3 2.7A10 10 0 0 0 12 22c5.5 0 10-4.5 10-10S17.5 2 12 2z" />
     </svg>
   );
 }
@@ -51,48 +51,11 @@ function WhatsAppIcon({ className }: { className?: string }) {
 const SOCIAL_ICONS = {
   Instagram: InstagramIcon,
   Facebook: FacebookIcon,
-  WhatsApp: WhatsAppIcon,
+  YouTube: YoutubeIcon,
+  Pinterest: PinterestIcon,
 } as const;
 
 type SocialKey = keyof typeof SOCIAL_ICONS;
-
-function TopUtilityLinks() {
-  return (
-    <div className="flex items-center gap-1.5">
-      <Link
-        href="/search"
-        aria-label="Search"
-        className="btn-tap inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-sm font-semibold text-white transition hover:bg-white/20"
-      >
-        ⌕
-      </Link>
-      <Link
-        href="/account"
-        aria-label="Account"
-        className="btn-tap inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-sm font-semibold text-white transition hover:bg-white/20"
-      >
-        A
-      </Link>
-      <Link
-        href="/wishlist"
-        aria-label="Wishlist"
-        className="btn-tap inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-sm font-semibold text-white transition hover:bg-white/20"
-      >
-        ♡
-      </Link>
-      <Link
-        href="/cart"
-        aria-label="Cart, 0 items"
-        className="btn-tap relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/10 text-sm font-semibold text-white transition hover:bg-white/20"
-      >
-        <span aria-hidden>🛒</span>
-        <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-gold px-1 text-[0.6rem] font-bold text-white">
-          0
-        </span>
-      </Link>
-    </div>
-  );
-}
 
 function SocialButton({
   href,
@@ -103,7 +66,7 @@ function SocialButton({
 }) {
   const Icon = SOCIAL_ICONS[label];
   const className =
-    "btn-tap inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-white/90 transition hover:border-brand-gold hover:text-brand-gold";
+    "btn-tap inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/25 text-white transition hover:border-brand-gold hover:bg-white/10 hover:text-brand-gold";
 
   if (isExternal(href)) {
     return (
@@ -137,28 +100,28 @@ export async function AnnouncementBar() {
 
   const socialLinks: Array<{ href: string; label: SocialKey }> = [];
   if (settings.social_instagram?.trim()) {
-    socialLinks.push({
-      href: settings.social_instagram.trim(),
-      label: "Instagram",
-    });
+    socialLinks.push({ href: settings.social_instagram.trim(), label: "Instagram" });
   }
   if (settings.social_facebook?.trim()) {
-    socialLinks.push({
-      href: settings.social_facebook.trim(),
-      label: "Facebook",
-    });
+    socialLinks.push({ href: settings.social_facebook.trim(), label: "Facebook" });
   }
-  const wa = whatsappHref(settings.support_mobile);
-  if (wa) {
-    socialLinks.push({ href: wa, label: "WhatsApp" });
+  if (settings.social_youtube?.trim()) {
+    socialLinks.push({ href: settings.social_youtube.trim(), label: "YouTube" });
+  }
+  if (settings.social_pinterest?.trim()) {
+    socialLinks.push({ href: settings.social_pinterest.trim(), label: "Pinterest" });
   }
 
   return (
     <div className="border-b border-white/10 bg-surface-deep text-white">
-      <div className="container-brand grid grid-cols-1 items-center gap-2 py-2 xl:grid-cols-[1fr_auto_1fr]">
-        <div className="hidden xl:block" aria-hidden />
+      <div className="container-brand grid grid-cols-1 items-center gap-2 py-2 sm:grid-cols-[auto_1fr] lg:grid-cols-[1fr_auto_1fr]">
+        <div className="flex items-center justify-center gap-2 sm:justify-start">
+          {socialLinks.map((link) => (
+            <SocialButton key={link.label} href={link.href} label={link.label} />
+          ))}
+        </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-center text-sm font-medium tracking-wide">
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-center text-sm font-medium tracking-wide lg:col-start-2">
           {ticker.map((item) => (
             <span key={item} className="inline-flex items-center gap-2">
               <span aria-hidden className="text-brand-gold">
@@ -169,12 +132,7 @@ export async function AnnouncementBar() {
           ))}
         </div>
 
-        <div className="hidden items-center justify-end gap-2 xl:flex">
-          {socialLinks.map((link) => (
-            <SocialButton key={link.label} href={link.href} label={link.label} />
-          ))}
-          <TopUtilityLinks />
-        </div>
+        <div className="hidden lg:block" aria-hidden />
       </div>
     </div>
   );

@@ -19,7 +19,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
           className="transition duration-500 group-hover:scale-[1.03]"
         />
-        <div className="pointer-events-none absolute left-3 top-3 z-[2] flex flex-col gap-2">
+        <div className="pointer-events-none absolute left-3 top-3 z-[2] hidden flex-col gap-2 md:flex">
           {product.discountPercent ? (
             <Badge variant="discount">-{product.discountPercent}%</Badge>
           ) : null}
@@ -30,7 +30,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           {product.isBestseller ? <Badge variant="gold">Best seller</Badge> : null}
           {product.isNewArrival ? <Badge variant="purple">New</Badge> : null}
         </div>
-        <div className="absolute right-3 top-3 z-[2] flex flex-col gap-2">
+        <div className="absolute right-3 top-3 z-[2] hidden flex-col gap-2 md:flex">
           <Link
             href={product.href}
             aria-label={`View ${product.name}`}

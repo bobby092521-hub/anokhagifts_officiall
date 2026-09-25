@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { PRIMARY_NAV, type NavItem } from "@/lib/navigation";
-import { BRAND } from "@/lib/brand";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { cn } from "@/lib/utils";
 
 function DesktopDropdown({ item }: { item: NavItem }) {
@@ -179,29 +178,7 @@ export function Header({
             >
               <span aria-hidden>{open ? "✕" : "☰"}</span>
             </button>
-            <Link
-              href="/"
-              className="flex items-center gap-2 sm:gap-3"
-              aria-label={`${BRAND.name} home`}
-              onClick={() => setOpen(false)}
-            >
-              <Image
-                src="/anokhagift-logo.jpeg"
-                alt="Anokha Gifts logo"
-                width={52}
-                height={52}
-                className="h-11 w-11 shrink-0 rounded-full object-cover sm:h-12 sm:w-12"
-                priority
-              />
-              <span className="hidden min-[420px]:block">
-                <span className="block font-heading text-xl leading-none text-brand-blue sm:text-2xl">
-                  Anokha
-                </span>
-                <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-brand-gold sm:text-xs">
-                  Gifts
-                </span>
-              </span>
-            </Link>
+            <BrandLogo size="md" priority onClick={() => setOpen(false)} />
           </div>
 
           <nav
@@ -246,23 +223,7 @@ export function Header({
           )}
         >
           <div className="flex items-center justify-between border-b border-soft-border px-4 py-3">
-            <div className="flex items-center gap-2">
-              <Image
-                src="/anokhagift-logo.jpeg"
-                alt="Anokha Gifts logo"
-                width={48}
-                height={48}
-                className="h-11 w-11 rounded-full object-cover"
-              />
-              <span>
-                <span className="block font-heading text-xl leading-none text-brand-blue">
-                  Anokha
-                </span>
-                <span className="block text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-brand-gold">
-                  Gifts
-                </span>
-              </span>
-            </div>
+            <BrandLogo size="sm" href={null} />
             <button
               type="button"
               className="btn-tap inline-flex w-11 items-center justify-center rounded-full border border-soft-border bg-white text-charcoal"

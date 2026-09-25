@@ -30,7 +30,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
         </div>
         <p className="mt-6 text-sm text-muted">
           New here?{" "}
-          <Link href="/register" className="font-semibold text-brand-blue hover:underline">
+          <Link
+            href={
+              next && next !== "/account"
+                ? `/register?next=${encodeURIComponent(next)}`
+                : "/register"
+            }
+            className="font-semibold text-brand-blue hover:underline"
+          >
             Create an account
           </Link>
         </p>

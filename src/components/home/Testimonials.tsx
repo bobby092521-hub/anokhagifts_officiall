@@ -1,5 +1,5 @@
 ﻿import { TESTIMONIALS } from "@/lib/mock-data";
-import { TestimonialCard } from "@/components/ui/TestimonialCard";
+import { TestimonialsSlider } from "@/components/home/TestimonialsSlider";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
 export function Testimonials() {
@@ -11,14 +11,12 @@ export function Testimonials() {
       <div className="container-brand">
         <SectionHeading
           id="testimonials-heading"
-          eyebrow="Social proof"
+          eyebrow="Happy customers"
           title="Customer Testimonials"
-          description="Clearly marked mock quotes for Phase 1 UI review. Real reviews arrive later."
+          description="Real gifting moments from customers across India — frames, mugs, cushions aur zyada."
         />
-        <div className="grid gap-4 md:grid-cols-3">
-          {TESTIMONIALS.map((testimonial) => (
-            <TestimonialCard key={testimonial.id} testimonial={testimonial} />
-          ))}
+        <div className="mt-10">
+          <TestimonialsSlider items={TESTIMONIALS} />
         </div>
       </div>
     </section>

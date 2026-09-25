@@ -10,6 +10,8 @@ import {
   generateInvoiceAction,
   requestOrderCancellationAction,
 } from "@/app/actions/admin/fulfilment";
+import { getOrderCustomerPhotos } from "@/lib/personalization/order-photos";
+import { AdminOrderCustomerPhotos } from "@/components/admin/AdminOrderCustomerPhotos";
 
 export const dynamic = "force-dynamic";
 
@@ -40,10 +42,20 @@ export default async function FulfilmentOrderDetailPage({
       items: true,
       shipments: true,
       invoices: { where: { status: "ISSUED" }, take: 1 },
+      user: {
+        select: {
+          publicCustomerCode: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          mobile: true,
+        },
+      },
     },
   });
   if (!order) notFound();
   const eligibility = await evaluateShipmentEligibility(order.id);
+  const customerPhotos = await getOrderCustomerPhotos(order.items);
 
   return (
     <div>
@@ -54,6 +66,14 @@ export default async function FulfilmentOrderDetailPage({
       <p className="text-sm text-muted">
         {order.status} · Production {order.productionStatus}
       </p>
+      <p className="mt-2 text-sm text-charcoal">
+        Customer:{" "}
+        {order.user
+          ? `${order.user.firstName} ${order.user.lastName} (${order.user.publicCustomerCode})`
+          : order.customerNameSnapshot || "Guest"}{" "}
+        · {order.user?.email ?? order.customerEmailSnapshot ?? "—"} ·{" "}
+        {order.user?.mobile ?? order.customerMobileSnapshot ?? "—"}
+      </p>
       <ul className="mt-4 text-sm">
         {order.items.map((i) => (
           <li key={i.id}>
@@ -61,6 +81,17 @@ export default async function FulfilmentOrderDetailPage({
           </li>
         ))}
       </ul>
+
+      <section className="mt-6">
+        <h2 className="font-semibold">Customer photos for frames</h2>
+        <p className="mt-1 text-sm text-muted">
+          Download customer images to use on their selected frames.
+        </p>
+        <div className="mt-3">
+          <AdminOrderCustomerPhotos photos={customerPhotos} />
+        </div>
+      </section>
+
       <p className="mt-4 text-sm">
         Shipment eligible: {eligibility.eligible ? "Yes" : "No"}
         {!eligibility.eligible ? ` — ${eligibility.reasons.join("; ")}` : ""}
@@ -97,7 +128,10 @@ export default async function FulfilmentOrderDetailPage({
         </p>
       ) : null}
 
-      <form action={requestOrderCancellationAction} className="mt-8 max-w-lg space-y-2 rounded border border-red-200 p-4">
+      <form
+        action={requestOrderCancellationAction}
+        className="mt-8 max-w-lg space-y-2 rounded border border-red-200 p-4"
+      >
         <input type="hidden" name="orderId" value={order.id} />
         <label className="block text-sm">
           Cancellation reason
@@ -114,7 +148,10 @@ export default async function FulfilmentOrderDetailPage({
           <ul className="mt-2 text-sm">
             {order.shipments.map((s) => (
               <li key={s.id}>
-                <Link href={`/dashadmin/fulfilment/shipments/${s.publicId}`} className="text-brand-blue">
+                <Link
+                  href={`/dashadmin/fulfilment/shipments/${s.publicId}`}
+                  className="text-brand-blue"
+                >
                   {s.publicId}
                 </Link>{" "}
                 · {s.status}

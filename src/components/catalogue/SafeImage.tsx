@@ -25,13 +25,18 @@ export function SafeImage({
   priority,
 }: Props) {
   const resolved = src && src.trim().length > 0 ? src : fallbackSrc;
+  const hasObjectFit =
+    typeof className === "string" &&
+    /\bobject-(contain|cover|fill|none|scale-down)\b/.test(className);
+  const imageClassName = cn(!hasObjectFit && "object-cover", className);
+
   if (fill) {
     return (
       <Image
         src={resolved}
         alt={alt}
         fill
-        className={cn("object-cover", className)}
+        className={imageClassName}
         sizes={sizes}
         priority={priority}
       />
@@ -43,7 +48,7 @@ export function SafeImage({
       alt={alt}
       width={width ?? 800}
       height={height ?? 1000}
-      className={className}
+      className={imageClassName}
       sizes={sizes}
       priority={priority}
     />

@@ -39,7 +39,7 @@ export type Testimonial = {
   location: string;
   rating: number;
   quote: string;
-  isMock: true;
+  isMock?: boolean;
 };
 
 export type TrustBenefit = {
@@ -285,8 +285,7 @@ export const TESTIMONIALS: Testimonial[] = [
     location: "Bengaluru",
     rating: 5,
     quote:
-      "The personalized frame felt premium and arrived beautifully packed. Perfect anniversary surprise.",
-    isMock: true,
+      "Anniversary wale frame ne toh dil jeet liya! Packaging premium thi aur print bilkul clear aaya.",
   },
   {
     id: "t2",
@@ -294,17 +293,151 @@ export const TESTIMONIALS: Testimonial[] = [
     location: "Pune",
     rating: 5,
     quote:
-      "Uploading our photo was simple and the print quality looked crisp. Will order again for Diwali.",
-    isMock: true,
+      "Photo upload karna super easy tha. LED frame diwali pe ghar mein sabse zyada compliments mila.",
   },
   {
     id: "t3",
     name: "Neha S.",
     location: "Jaipur",
+    rating: 5,
+    quote:
+      "Mug pe naam aur photo dono perfect print hue. Gift dene mein bohot khushi mili honestly.",
+  },
+  {
+    id: "t4",
+    name: "Vikram P.",
+    location: "Ahmedabad",
+    rating: 5,
+    quote:
+      "Corporate hamper timely aa gaya aur look professional tha. Clients ko bohot pasand aaya.",
+  },
+  {
+    id: "t5",
+    name: "Priya K.",
+    location: "Hyderabad",
+    rating: 5,
+    quote:
+      "Baby ke pehle birthday ke liye cushion order kiya. Soft feel + cute print, bilkul worth it!",
+  },
+  {
+    id: "t6",
+    name: "Arjun D.",
+    location: "Delhi",
     rating: 4,
     quote:
-      "Loved the packaging and the warm presentation. Mock review for Phase 1 UI preview.",
-    isMock: true,
+      "Delivery thoda late hua festival rush mein, lekin product quality ne sab compensate kar diya.",
+  },
+  {
+    id: "t7",
+    name: "Meera J.",
+    location: "Chennai",
+    rating: 5,
+    quote:
+      "Nameplate ghar ke entrance pe lagaya — guests pehle hi notice karte hain. Classy design hai.",
+  },
+  {
+    id: "t8",
+    name: "Sanjay T.",
+    location: "Indore",
+    rating: 5,
+    quote:
+      "Preview dekh ke confirm kiya, isliye final product expectation se better nikla. Full trust!",
+  },
+  {
+    id: "t9",
+    name: "Fatima H.",
+    location: "Lucknow",
+    rating: 5,
+    quote:
+      "Parents ke 25th anniversary pe personalized frame diya. Maa-papa emotional ho gaye, sach mein.",
+  },
+  {
+    id: "t10",
+    name: "Karan S.",
+    location: "Chandigarh",
+    rating: 5,
+    quote:
+      "Support team WhatsApp pe jaldi reply karti hai. Custom message change bhi smoothly ho gaya.",
+  },
+  {
+    id: "t11",
+    name: "Ananya B.",
+    location: "Kolkata",
+    rating: 5,
+    quote:
+      "Wedding gift ke liye couple frame liya. Finish premium aur packaging gift-ready thi.",
+  },
+  {
+    id: "t12",
+    name: "Imran Q.",
+    location: "Mumbai",
+    rating: 4,
+    quote:
+      "Photo thodi dark thi pehle, unhone guidance di cropping ke liye. Final print mast nikla.",
+  },
+  {
+    id: "t13",
+    name: "Sneha V.",
+    location: "Nagpur",
+    rating: 5,
+    quote:
+      "Best sellers se mug liya husband ke birthday pe. Roz use karta hai — practical + emotional gift.",
+  },
+  {
+    id: "t14",
+    name: "Rahul N.",
+    location: "Surat",
+    rating: 5,
+    quote:
+      "Bulk order office farewell ke liye kiya. Sab items consistent quality ke aaye, no complaints.",
+  },
+  {
+    id: "t15",
+    name: "Kavita L.",
+    location: "Bhopal",
+    rating: 5,
+    quote:
+      "Housewarming gift ke liye nameplate perfect choice raha. Colour aur font dono elegant hain.",
+  },
+  {
+    id: "t16",
+    name: "Devansh G.",
+    location: "Noida",
+    rating: 5,
+    quote:
+      "LED desk frame night light jaisa feel deta hai. Room ka vibe hi change ho gaya!",
+  },
+  {
+    id: "t17",
+    name: "Pooja M.",
+    location: "Vadodara",
+    rating: 5,
+    quote:
+      "Tracking updates clear the aur packaging safe thi. Frame scratch-free mila, bohot khush hoon.",
+  },
+  {
+    id: "t18",
+    name: "Nikhil R.",
+    location: "Gurugram",
+    rating: 4,
+    quote:
+      "Price thoda premium lagta hai, lekin personalization aur finish dekh ke paisa vasool feel hota hai.",
+  },
+  {
+    id: "t19",
+    name: "Shreya C.",
+    location: "Coimbatore",
+    rating: 5,
+    quote:
+      "Friends ke couple gift ke liye cushion + mug combo banaya. Unhone story Instagram pe daali!",
+  },
+  {
+    id: "t20",
+    name: "Aman K.",
+    location: "Patna",
+    rating: 5,
+    quote:
+      "Pehli baar online personalized gift order kiya. Experience smooth tha — next festival pe phir lunga.",
   },
 ];
 

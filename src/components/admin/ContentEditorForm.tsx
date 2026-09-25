@@ -60,11 +60,15 @@ export function ContentEditorForm({
               label="Content"
               name="content"
               required
-              rows={kind === "page" ? 22 : 10}
-              className={kind === "page" ? "min-h-72 font-mono text-sm" : undefined}
+              rows={kind === "page" ? 22 : 14}
+              className={
+                kind === "page" || kind === "blog"
+                  ? "min-h-72 font-mono text-sm"
+                  : undefined
+              }
               hint={
-                kind === "page"
-                  ? "HTML is supported. Storefront pages render formatted HTML from this field."
+                kind === "page" || kind === "blog"
+                  ? "HTML is supported. The storefront renders formatted HTML from this field."
                   : undefined
               }
               defaultValue={String(initial?.content ?? "")}

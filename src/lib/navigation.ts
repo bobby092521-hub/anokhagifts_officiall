@@ -8,6 +8,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { label: "Home", href: "/" },
   { label: "Personalized Gifts", href: "/personalized-gifts" },
   { label: "Photo Frames", href: "/photo-frames" },
+  { label: "Chit-Chat Book", href: "/category/chit-chat-book" },
   {
     label: "Occasions",
     href: "/occasions",
@@ -42,6 +43,7 @@ export const FOOTER_LINKS = {
   shop: [
     { label: "Personalized Gifts", href: "/personalized-gifts" },
     { label: "Photo Frames", href: "/photo-frames" },
+    { label: "Chit-Chat Book", href: "/category/chit-chat-book" },
     { label: "Best Sellers", href: "/best-sellers" },
     { label: "New Arrivals", href: "/new-arrivals" },
     { label: "Corporate Gifts", href: "/corporate-gifts" },
@@ -56,7 +58,7 @@ export const FOOTER_LINKS = {
     { label: "Track Order", href: "/track-order" },
     { label: "FAQ", href: "/faq" },
     { label: "Contact Us", href: "/contact" },
-    { label: "About Anokha Gift", href: "/about" },
+    { label: "About Us", href: "/about" },
     { label: "Book an Appointment", href: "/book-an-appointment" },
     { label: "Shipping Policy", href: "/shipping-policy" },
     { label: "Return Policy", href: "/replacement-policy" },
@@ -71,7 +73,7 @@ export const FOOTER_LINKS = {
 } as const;
 
 export const ANNOUNCEMENTS = [
-  "Free Shipping Above ₹999",
+  "Free Shipping",
   "Secure Payments",
   "Personalized with Love",
 ] as const;

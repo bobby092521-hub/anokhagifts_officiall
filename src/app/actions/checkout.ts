@@ -17,8 +17,7 @@ import {
   markAttemptAwaitingPayment,
   type ContactSnapshot,
 } from "@/lib/checkout/attempt";
-import { placeCodOrder, createDraftOrderForOnlineCheckout } from "@/lib/checkout/order-service";
-import { evaluateCodEligibility } from "@/lib/checkout/cod";
+import { createDraftOrderForOnlineCheckout } from "@/lib/checkout/order-service";
 import { reserveInventoryForAttempt } from "@/lib/checkout/inventory";
 import { toDecimal } from "@/lib/checkout/money";
 import {
@@ -53,6 +52,7 @@ export type CheckoutActionState = {
   orderNumber?: string;
   paymentStatus?: string;
   orderStatus?: string;
+  redirectTo?: string;
 };
 
 function parseAddress(prefix: string, formData: FormData): AddressInput {
@@ -219,92 +219,12 @@ export async function placeCodCheckoutAction(
   _prev: CheckoutActionState,
   formData: FormData,
 ): Promise<CheckoutActionState> {
-  const identity = await resolveCartIdentity();
-  const session = await readCheckoutSession();
-  if (!session?.shipping || !session?.billing || !session?.contact) {
-    return { ok: false, error: "Complete checkout address first." };
-  }
-  const ack = formData.get("previewAck") === "on";
-  if (!ack) {
-    return { ok: false, error: "Please acknowledge personalization previews before placing the order." };
-  }
-
-  const eligibility = await validateCheckoutEligibility(identity);
-  if (!eligibility.ok) {
-    return { ok: false, error: eligibility.errors[0]?.message ?? "Cart not eligible." };
-  }
-
-  const shipping = session.shipping as {
-    pinCode: string;
-    stateCode: string;
-    state: string;
+  void _prev;
+  void formData;
+  return {
+    ok: false,
+    error: "Cash on Delivery is not available. Please pay online with Razorpay.",
   };
-  const totals = await calculateCheckoutTotals({
-    cart: eligibility.cart,
-    shippingPinCode: shipping.pinCode,
-    shippingState: shipping.stateCode || shipping.state,
-    paymentMethod: "COD",
-    couponCode: (session.couponCode as string | null) ?? null,
-    userId: identity.kind === "customer" ? identity.userId : null,
-  });
-  if (!totals.ok) return { ok: false, error: totals.error, code: totals.code };
-
-  const cod = await evaluateCodEligibility({
-    pinCode: shipping.pinCode,
-    grandTotal: toDecimal(totals.breakdown.grandTotal),
-    cart: eligibility.cart,
-  });
-  if (!cod.eligible) {
-    return { ok: false, error: cod.reasons.join(" "), errors: cod.reasons };
-  }
-
-  const displayedHash = String(formData.get("pricingHash") ?? "");
-  if (displayedHash && displayedHash !== totals.breakdown.pricingHash) {
-    return {
-      ok: false,
-      code: "PRICE_CHANGED",
-      error: "Order total changed. Please review the updated amounts.",
-      breakdown: totals.breakdown,
-    };
-  }
-
-  const idempotencyKey =
-    String(formData.get("idempotencyKey") ?? "").trim() || generateIdempotencyKey();
-
-  const attempt = await getOrCreateCheckoutAttempt({
-    identity,
-    cartId: eligibility.cart.id,
-    idempotencyKey,
-    cartSnapshotHash: eligibility.cartSnapshotHash,
-    pricingHash: totals.breakdown.pricingHash,
-    amount: totals.breakdown.grandTotal,
-    paymentMethod: "COD",
-    contact: session.contact as ContactSnapshot,
-    shipping: session.shipping as never,
-    billing: session.billing as never,
-    breakdown: totals.breakdown,
-    couponCode: totals.breakdown.couponCode,
-  });
-  if (!attempt.ok) return { ok: false, error: attempt.error, code: attempt.code };
-
-  const placed = await placeCodOrder({
-    identity,
-    cart: eligibility.cart,
-    attemptId: attempt.attempt.id,
-    contact: session.contact as ContactSnapshot,
-    shipping: session.shipping as never,
-    billing: session.billing as never,
-    breakdown: totals.breakdown,
-  });
-  if (!placed.ok) return { ok: false, error: placed.error, code: placed.code };
-
-  if (placed.guestAccessToken) {
-    await setGuestOrderAccessCookie(placed.guestAccessToken);
-  }
-
-  revalidatePath("/cart");
-  revalidatePath("/account/orders");
-  redirect(`/order-confirmation/${encodeURIComponent(placed.orderNumber)}`);
 }
 
 export async function createRazorpayCheckoutAction(
@@ -352,7 +272,7 @@ export async function createRazorpayCheckoutAction(
     return {
       ok: false,
       code: "RAZORPAY_CONFIG",
-      error: "Online payment is not configured. Use COD or contact support.",
+      error: "Online payment is not configured. Please contact support.",
     };
   }
 
@@ -480,7 +400,12 @@ export async function verifyRazorpayCallbackAction(
   }
   revalidatePath("/cart");
   revalidatePath("/account/orders");
-  redirect(`/order-confirmation/${encodeURIComponent(verified.orderNumber)}`);
+  const redirectTo = `/order-confirmation/${encodeURIComponent(verified.orderNumber)}`;
+  return {
+    ok: true,
+    orderNumber: verified.orderNumber,
+    redirectTo,
+  };
 }
 
 export async function checkCheckoutPaymentStatusAction(

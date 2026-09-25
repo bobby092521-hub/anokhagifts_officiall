@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { RegisterForm } from "@/components/auth/RegisterForm";
+import { safeCustomerNext } from "@/lib/auth/redirect";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -10,7 +11,20 @@ export const metadata = buildPageMetadata({
   noIndex: true,
 });
 
-export default function RegisterPage() {
+type SearchParams = Promise<{ next?: string }>;
+
+export default async function RegisterPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const params = await searchParams;
+  const next = safeCustomerNext(params.next);
+  const loginHref =
+    next && next !== "/account"
+      ? `/login?next=${encodeURIComponent(next)}`
+      : "/login";
+
   return (
     <div>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Register" }]} />
@@ -24,9 +38,14 @@ export default function RegisterPage() {
         </div>
         <p className="mt-6 text-sm text-muted">
           Already have an account?{" "}
-          <Link href="/login" className="font-semibold text-brand-blue hover:underline">
+          <Link href={loginHref} className="font-semibold text-brand-blue hover:underline">
             Sign in
           </Link>
+          {next.startsWith("/products/") ? (
+            <span className="mt-2 block">
+              After signing in you can return to upload photos for your gift.
+            </span>
+          ) : null}
         </p>
       </section>
     </div>

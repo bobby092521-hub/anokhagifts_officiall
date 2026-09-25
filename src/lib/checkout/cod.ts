@@ -12,6 +12,7 @@ import {
 import { validateIndianPin } from "@/lib/checkout/india";
 import { toDecimal, roundMoney } from "@/lib/checkout/money";
 import type { EligibleCart } from "@/lib/checkout/eligibility";
+import { getProductionFlags } from "@/lib/env/flags";
 
 function parsePinList(raw: string | null | undefined): Set<string> {
   if (!raw?.trim()) return new Set();
@@ -37,6 +38,11 @@ export async function evaluateCodEligibility(input: {
   cart: EligibleCart;
 }): Promise<{ eligible: boolean; reasons: string[] }> {
   const reasons: string[] = [];
+  if (!getProductionFlags().codEnabled) {
+    reasons.push("Cash on Delivery is currently disabled.");
+    return { eligible: false, reasons };
+  }
+
   const enabledRaw = (await loadSetting(SETTING_COD_ENABLED)) ?? "true";
   if (!["true", "1", "yes"].includes(enabledRaw.trim().toLowerCase())) {
     reasons.push("Cash on Delivery is currently disabled.");

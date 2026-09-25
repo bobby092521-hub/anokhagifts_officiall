@@ -129,7 +129,7 @@ export async function getPublishedBlogPosts(opts: {
         slug: post.slug,
         href: `/blog/${post.slug}`,
         excerpt: post.excerpt,
-        featuredImage: post.featuredImage || "/placeholders/gallery-1.svg",
+        featuredImage: post.featuredImage?.trim() || "",
         publishedAt: post.publishedAt,
         authorName: post.author
           ? `${post.author.firstName} ${post.author.lastName}`.trim()
@@ -158,7 +158,7 @@ export async function getBlogPostBySlug(slug: string) {
     slug: post.slug,
     excerpt: post.excerpt,
     content: post.content,
-    featuredImage: post.featuredImage || "/placeholders/gallery-1.svg",
+    featuredImage: post.featuredImage?.trim() || null,
     publishedAt: post.publishedAt,
     updatedAt: post.updatedAt,
     seoTitle: post.seoTitle,

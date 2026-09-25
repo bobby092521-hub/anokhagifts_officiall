@@ -67,7 +67,13 @@ export async function resolveCartIdentity(): Promise<CartIdentity> {
   let raw = await readGuestRawToken();
   if (!raw) {
     raw = generateGuestCartToken();
-    await setGuestCookie(raw);
+    try {
+      // Cookie writes are only allowed in Server Actions / Route Handlers.
+      // Page/RSC renders must not crash when a guest cookie is missing.
+      await setGuestCookie(raw);
+    } catch {
+      /* ignore — next cart mutation will persist the cookie */
+    }
   }
   return { kind: "guest", tokenHash: hashGuestCartToken(raw), rawToken: raw };
 }

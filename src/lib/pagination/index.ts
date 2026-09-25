@@ -1,6 +1,7 @@
 export const REVALIDATE_SECONDS = 300;
-export const DEFAULT_PAGE_SIZE = 12;
-export const MAX_PAGE_SIZE = 48;
+/** Large default so list pages can show all products while pagination UI is hidden. */
+export const DEFAULT_PAGE_SIZE = 200;
+export const MAX_PAGE_SIZE = 500;
 
 export type ProductSort =
   | "featured"
@@ -28,7 +29,7 @@ export function parseSort(value: string | string[] | undefined): ProductSort {
   const raw = Array.isArray(value) ? value[0] : value;
   const allowed = PRODUCT_SORT_OPTIONS.map((o) => o.value);
   if (raw && (allowed as string[]).includes(raw)) return raw as ProductSort;
-  return "featured";
+  return "name-asc";
 }
 
 export function parsePageSize(value: string | string[] | undefined): number {

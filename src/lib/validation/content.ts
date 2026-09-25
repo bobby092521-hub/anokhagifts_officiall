@@ -36,6 +36,8 @@ export const PUBLIC_SETTING_KEYS = [
   "business_hours",
   "social_instagram",
   "social_facebook",
+  "social_youtube",
+  "social_pinterest",
   "footer_text",
   "public_address",
   "default_seo_title",
