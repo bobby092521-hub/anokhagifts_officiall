@@ -61,27 +61,29 @@ export function BlogPostView({
       <h1 className="mt-4 font-heading text-hero text-brand-blue">{title}</h1>
       {excerpt ? <p className="mt-4 text-lg text-muted">{excerpt}</p> : null}
 
-      <div className="relative mt-8 aspect-[16/10] overflow-hidden rounded-brand-xl border border-soft-border bg-warm-ivory-deep">
+      <div className="relative mt-8 overflow-hidden rounded-brand-xl border border-soft-border bg-warm-ivory-deep">
         {useFeatured ? (
           <SafeImage
             src={featured}
             alt={title}
-            fill
+            width={1200}
+            height={900}
             priority
             sizes="(max-width: 768px) 100vw, 768px"
-            className="object-cover object-center"
+            className="h-auto w-full object-contain"
           />
         ) : useCover ? (
           <SafeImage
             src={cover}
             alt={coverImageAlt || title}
-            fill
+            width={1200}
+            height={900}
             priority
             sizes="(max-width: 768px) 100vw, 768px"
-            className="object-contain object-center p-4 sm:p-6"
+            className="h-auto w-full object-contain p-4 sm:p-6"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0736a4] via-[#006c5c] to-[#d78a08]">
+          <div className="relative aspect-[16/10] bg-gradient-to-br from-[#0736a4] via-[#006c5c] to-[#d78a08]">
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6">
               <span className="relative inline-flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-white shadow-brand-md ring-1 ring-white/40 sm:h-24 sm:w-24">
                 <Image
