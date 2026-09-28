@@ -1,12 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import {
+  subscribeNewsletterAction,
+  type NewsletterState,
+} from "@/app/actions/newsletter";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/FormControls";
 
 export function Newsletter() {
   const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [state, setState] = useState<NewsletterState>({});
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPending(true);
+    try {
+      const formData = new FormData();
+      formData.set("email", email);
+      const result = await subscribeNewsletterAction({}, formData);
+      setState(result);
+      if (result.ok) setEmail("");
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
     <section
@@ -22,15 +41,13 @@ export function Newsletter() {
             Gift ideas, launches and festive offers
           </h2>
           <p className="mt-3 max-w-xl text-white/85">
-            Join the Anokha Gift list. This Phase 1 form is a UI prototype and does not send data.
+            Join the Anokha Gifts list for new launches, gift ideas and festive offers.
           </p>
         </div>
         <form
           className="rounded-brand-lg bg-white/95 p-5 text-charcoal shadow-brand-md"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setSubmitted(true);
-          }}
+          onSubmit={onSubmit}
+          noValidate
         >
           <TextField
             label="Email address"
@@ -40,17 +57,21 @@ export function Newsletter() {
             autoComplete="email"
             placeholder="you@example.com"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              if (state.error) setState({});
+            }}
+            error={state.error}
             hint="We will never share your email."
           />
           <div className="mt-4">
-            <Button type="submit" className="w-full">
-              Subscribe
+            <Button type="submit" className="w-full" disabled={pending}>
+              {pending ? "Subscribing…" : "Subscribe"}
             </Button>
           </div>
-          {submitted ? (
+          {state.ok && state.message ? (
             <p className="mt-3 text-sm text-brand-emerald" role="status">
-              Thanks — newsletter capture will go live in a later phase.
+              {state.message}
             </p>
           ) : null}
         </form>

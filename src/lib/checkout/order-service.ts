@@ -437,7 +437,7 @@ export async function placeCodOrder(input: {
 
       await db.cart.update({
         where: { id: input.cart.id },
-        data: { status: "CONVERTED" },
+        data: { status: "CONVERTED", sessionToken: null },
       });
       await markAttemptCompleted(input.attemptId, db);
 

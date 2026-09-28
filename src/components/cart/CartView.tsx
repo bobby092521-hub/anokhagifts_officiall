@@ -60,18 +60,45 @@ export function CartView({ cart }: { cart: CartViewData }) {
 
   if (cart.lines.length === 0) {
     return (
-      <div className="rounded-brand-xl border border-soft-border bg-white p-10 text-center">
-        <h2 className="font-heading text-2xl text-brand-blue">Your cart is empty</h2>
-        <p className="mt-3 text-muted">Discover thoughtful gifts for every occasion.</p>
-        <ButtonLink href="/shop" className="mt-6">
+      <div className="mx-auto flex max-w-lg flex-col items-center px-4 py-16 text-center">
+        <div
+          className="flex h-20 w-20 items-center justify-center rounded-full bg-warm-ivory text-brand-blue"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 24 24" className="h-10 w-10" fill="none" stroke="currentColor" strokeWidth="1.6">
+            <path d="M6 7h15l-1.5 9h-12L6 7Z" strokeLinejoin="round" />
+            <path d="M6 7 5 4H2" strokeLinecap="round" />
+            <circle cx="9" cy="20" r="1.2" fill="currentColor" stroke="none" />
+            <circle cx="17" cy="20" r="1.2" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <h1 className="mt-6 font-heading text-hero text-brand-blue">No items in your cart</h1>
+        <p className="mt-3 text-muted">
+          Your cart is empty. Add a gift and it will show up here.
+        </p>
+        <ButtonLink href="/shop" className="mt-8">
           Continue shopping
         </ButtonLink>
+        <div className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold">
+          <Link href="/personalized-gifts" className="text-brand-blue hover:underline">
+            Personalized Gifts
+          </Link>
+          <Link href="/photo-frames" className="text-brand-blue hover:underline">
+            Photo Frames
+          </Link>
+          <Link href="/best-sellers" className="text-brand-blue hover:underline">
+            Best Sellers
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
+    <div>
+      <h1 className="font-heading text-hero text-brand-blue">Your cart</h1>
+      <p className="mt-2 text-muted">Review quantities, gift wrap, and personalization before checkout.</p>
+      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_320px]">
       <div className="space-y-6">
         {cart.priceChanged ? (
           <Alert title="Prices updated" variant="info">
@@ -236,6 +263,7 @@ export function CartView({ cart }: { cart: CartViewData }) {
           Continue shopping
         </ButtonLink>
       </aside>
+      </div>
     </div>
   );
 }

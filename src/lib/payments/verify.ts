@@ -143,13 +143,13 @@ export async function finalizeCapturedPayment(input: {
       if (attempt.cartId) {
         await db.cart.updateMany({
           where: { id: attempt.cartId, status: "ACTIVE" },
-          data: { status: "CONVERTED" },
+          data: { status: "CONVERTED", sessionToken: null },
         });
       }
     } else if (payment.order.cartId) {
       await db.cart.updateMany({
         where: { id: payment.order.cartId, status: "ACTIVE" },
-        data: { status: "CONVERTED" },
+        data: { status: "CONVERTED", sessionToken: null },
       });
     }
 

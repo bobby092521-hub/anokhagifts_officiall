@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db/prisma";
 import { getSession } from "@/lib/auth/session";
@@ -102,37 +102,78 @@ async function findActiveCart(db: Db, identity: CartIdentity) {
   });
 }
 
+function cartCreateData(identity: CartIdentity) {
+  return {
+    userId: identity.kind === "customer" ? identity.userId : null,
+    sessionToken: identity.kind === "guest" ? identity.tokenHash : null,
+    status: "ACTIVE" as const,
+    currency: CART_CURRENCY,
+    expiresAt: expiryFor(identity.kind),
+    lastActivityAt: new Date(),
+  };
+}
+
+async function reuseGuestCart(tokenHash: string) {
+  const held = await prisma.cart.findFirst({
+    where: { sessionToken: tokenHash },
+    orderBy: { updatedAt: "desc" },
+  });
+  if (!held) return null;
+  if (held.status === "CONVERTED") {
+    await prisma.cart.update({
+      where: { id: held.id },
+      data: { sessionToken: null },
+    });
+    return null;
+  }
+  await prisma.cart.update({
+    where: { id: held.id },
+    data: {
+      status: "ACTIVE",
+      lastActivityAt: new Date(),
+      expiresAt: expiryFor("guest"),
+    },
+  });
+  return held.id;
+}
+
 /** Resolve or create the active cart for the current guest/customer. */
 export async function getOrCreateActiveCart(): Promise<CartContext> {
   const identity = await resolveCartIdentity();
-  const existing = await findActiveCart(prisma, identity);
-  if (existing) {
-    await prisma.cart.update({
-      where: { id: existing.id },
-      data: {
-        lastActivityAt: new Date(),
-        expiresAt: expiryFor(identity.kind),
-      },
-    });
-    return { identity, cartId: existing.id };
+
+  if (identity.kind === "guest") {
+    const reusedId = await reuseGuestCart(identity.tokenHash);
+    if (reusedId) return { identity, cartId: reusedId };
+  } else {
+    const existing = await findActiveCart(prisma, identity);
+    if (existing) {
+      await prisma.cart.update({
+        where: { id: existing.id },
+        data: {
+          lastActivityAt: new Date(),
+          expiresAt: expiryFor(identity.kind),
+        },
+      });
+      return { identity, cartId: existing.id };
+    }
   }
 
-  const created = await prisma.$transaction(async (tx) => {
-    const again = await findActiveCart(tx, identity);
-    if (again) return again;
-    return tx.cart.create({
-      data: {
-        userId: identity.kind === "customer" ? identity.userId : null,
-        sessionToken: identity.kind === "guest" ? identity.tokenHash : null,
-        status: "ACTIVE",
-        currency: CART_CURRENCY,
-        expiresAt: expiryFor(identity.kind),
-        lastActivityAt: new Date(),
-      },
-    });
-  });
-
-  return { identity, cartId: created.id };
+  try {
+    const created = await prisma.cart.create({ data: cartCreateData(identity) });
+    return { identity, cartId: created.id };
+  } catch (error) {
+    if (
+      identity.kind === "guest" &&
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      const reusedId = await reuseGuestCart(identity.tokenHash);
+      if (reusedId) return { identity, cartId: reusedId };
+      const created = await prisma.cart.create({ data: cartCreateData(identity) });
+      return { identity, cartId: created.id };
+    }
+    throw error;
+  }
 }
 
 export async function assertCartOwned(

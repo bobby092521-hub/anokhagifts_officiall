@@ -20,24 +20,18 @@ export default async function CartPage() {
     <div>
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Cart" }]} />
       <section className="container-brand pb-16 pt-4">
-        <h1 className="font-heading text-hero text-brand-blue">Your cart</h1>
-        <p className="mt-2 text-muted">Review quantities, gift wrap, and personalization before checkout.</p>
-        <div className="mt-10">
-          {cart ? (
-            <CartView cart={cart} />
-          ) : (
-            <CartView
-              cart={{
-                currency: "INR",
-                itemCount: 0,
-                subtotal: "0.00",
-                priceChanged: false,
-                giftWrapChargeDefault: "49.00",
-                lines: [],
-              }}
-            />
-          )}
-        </div>
+        <CartView
+          cart={
+            cart ?? {
+              currency: "INR",
+              itemCount: 0,
+              subtotal: "0.00",
+              priceChanged: false,
+              giftWrapChargeDefault: "49.00",
+              lines: [],
+            }
+          }
+        />
       </section>
     </div>
   );
