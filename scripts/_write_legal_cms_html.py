@@ -6,7 +6,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 SUPPORT = "anokhagifts1@gmail.com"
 PHONE = "+918750416130"
-META = "A brand of Rising Bharat Technology · Effective 19 September 2026"
+META = "Effective 19 September 2026"
 
 
 def page(*sections: str) -> str:
@@ -31,7 +31,7 @@ privacy = page(
     section(
         "1. About this policy",
         p(
-            'This Privacy Policy explains how Rising Bharat Technology, operating the AnokhaGift brand ("AnokhaGift", "we", "us" or "our"), collects, uses, stores, shares and protects personal data when you visit anokhagift.com, create an account, place an order, upload photographs or other content, contact us, or otherwise use our services. It applies from 19 September 2026.'
+            'This Privacy Policy explains how AnokhaGift ("we", "us" or "our"), collects, uses, stores, shares and protects personal data when you visit anokhagift.com, create an account, place an order, upload photographs or other content, contact us, or otherwise use our services. It applies from 19 September 2026.'
         ),
         p(
             "By using the website or providing information to us, you acknowledge this policy. Where consent is required by applicable law, we will request it separately and you may withdraw it as described below."
@@ -136,7 +136,7 @@ privacy = page(
     section(
         "12. Contact and grievance redressal",
         contact(
-            "Data fiduciary/business: Rising Bharat Technology, operating the AnokhaGift brand",
+            "Data fiduciary/business: AnokhaGift",
             "Website: https://anokhagift.com",
             "Grievance Officer: Sanjay Kumar",
             f"Email: {SUPPORT}",
@@ -151,7 +151,7 @@ terms = page(
     section(
         "1. Acceptance and business identity",
         p(
-            "These Terms and Conditions govern anokhagift.com and orders placed with AnokhaGift, a brand operated by Rising Bharat Technology. They apply from 19 September 2026. By browsing the website, creating an account or placing an order, you agree to these Terms, our Privacy Policy, Shipping Policy and Return, Replacement and Refund Policy."
+            "These Terms and Conditions govern anokhagift.com and orders placed with AnokhaGift. They apply from 19 September 2026. By browsing the website, creating an account or placing an order, you agree to these Terms, our Privacy Policy, Shipping Policy and Return, Replacement and Refund Policy."
         ),
         p(
             "You must be legally competent to contract under applicable law. If you act for another person or organisation, you confirm that you have authority to bind them."
@@ -242,7 +242,7 @@ terms = page(
     section(
         "11. Website and intellectual property",
         p(
-            "The website, branding, layouts, product descriptions, graphics, software and AnokhaGift materials are owned by or licensed to Rising Bharat Technology and are protected by applicable intellectual-property laws. You may use the website for personal shopping only and may not scrape, reverse engineer, copy, republish, interfere with or exploit it without written permission."
+            "The website, branding, layouts, product descriptions, graphics, software and AnokhaGift materials are owned by or licensed to AnokhaGift and are protected by applicable intellectual-property laws. You may use the website for personal shopping only and may not scrape, reverse engineer, copy, republish, interfere with or exploit it without written permission."
         ),
     ),
     section(
@@ -263,7 +263,7 @@ terms = page(
     section(
         "14. Indemnity",
         p(
-            "To the extent permitted by law, you agree to compensate Rising Bharat Technology for third-party claims and reasonable costs arising from content you submit, your infringement of another person's rights, unlawful use of the website or material breach of these Terms. This does not apply to loss caused by our own breach or negligence."
+            "To the extent permitted by law, you agree to compensate AnokhaGift for third-party claims and reasonable costs arising from content you submit, your infringement of another person's rights, unlawful use of the website or material breach of these Terms. This does not apply to loss caused by our own breach or negligence."
         ),
     ),
     section(
@@ -282,7 +282,7 @@ terms = page(
         "17. Changes, severability and contact",
         contact(
             "We may update these Terms prospectively by posting a revised effective date. If any provision is unenforceable, the remaining provisions continue. A failure to enforce a provision is not a waiver.",
-            "Business: Rising Bharat Technology, operating AnokhaGift",
+            "Business: AnokhaGift",
             "GSTIN: 07ABCFR6555N1ZM",
             f"Email: {SUPPORT}",
             f"Phone: {PHONE}",

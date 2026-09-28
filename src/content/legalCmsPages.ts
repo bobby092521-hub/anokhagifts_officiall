@@ -15,7 +15,7 @@ export const LEGAL_CMS_PAGES: LegalCmsPageDef[] = [
     title: "Privacy Policy",
     seoTitle: "Privacy Policy | AnokhaGift",
     seoDescription:
-      "Privacy Policy for AnokhaGift, a brand of Rising Bharat Technology.",
+      "Privacy Policy for AnokhaGift.",
     contentFile: "privacy-policy.html",
   },
   {
@@ -23,7 +23,7 @@ export const LEGAL_CMS_PAGES: LegalCmsPageDef[] = [
     title: "Terms & Conditions",
     seoTitle: "Terms and Conditions | AnokhaGift",
     seoDescription:
-      "Terms and Conditions for AnokhaGift, a brand of Rising Bharat Technology.",
+      "Terms and Conditions for AnokhaGift.",
     contentFile: "terms.html",
   },
   {
@@ -31,7 +31,7 @@ export const LEGAL_CMS_PAGES: LegalCmsPageDef[] = [
     title: "Return Policy",
     seoTitle: "Return Replacement and Refund Policy | AnokhaGift",
     seoDescription:
-      "Return, Replacement and Refund Policy for AnokhaGift, a brand of Rising Bharat Technology.",
+      "Return, Replacement and Refund Policy for AnokhaGift.",
     contentFile: "replacement-policy.html",
   },
   {
@@ -39,7 +39,7 @@ export const LEGAL_CMS_PAGES: LegalCmsPageDef[] = [
     title: "Shipping Policy",
     seoTitle: "Shipping Policy | AnokhaGift",
     seoDescription:
-      "Shipping Policy for AnokhaGift, a brand of Rising Bharat Technology.",
+      "Shipping Policy for AnokhaGift.",
     contentFile: "shipping-policy.html",
   },
   {
@@ -47,7 +47,7 @@ export const LEGAL_CMS_PAGES: LegalCmsPageDef[] = [
     title: "Book an Appointment",
     seoTitle: "Book a Gift Consultation | AnokhaGift",
     seoDescription:
-      "Book a Gift Consultation for AnokhaGift, a brand of Rising Bharat Technology.",
+      "Book a Gift Consultation for AnokhaGift.",
     contentFile: "book-an-appointment.html",
   },
 ];

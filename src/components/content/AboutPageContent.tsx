@@ -148,11 +148,11 @@ export function AboutPageContent() {
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-gold">
             Our Business
           </p>
-          <h2 className="mt-3 font-heading text-section">Powered by Rising Bharat Technology</h2>
+          <h2 className="mt-3 font-heading text-section">Thoughtful gifts, made with care</h2>
           <p className="mt-5 max-w-3xl text-base leading-relaxed text-white/80 md:text-lg">
-            AnokhaGift is a brand of Rising Bharat Technology. We combine technology, e-commerce and
-            customer-focused service to build a dependable gifting experience—from product discovery
-            and personalisation to secure payment, fulfilment and delivery support.
+            AnokhaGift combines technology, e-commerce and customer-focused service to build a
+            dependable gifting experience—from product discovery and personalisation to secure
+            payment, fulfilment and delivery support.
           </p>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-white/80 md:text-lg">
             We also welcome bulk and corporate gifting enquiries for employee celebrations, client
@@ -178,8 +178,7 @@ export function AboutPageContent() {
           <ButtonLink href="/contact">Contact Us</ButtonLink>
         </div>
         <p className="mt-8 text-center text-sm text-muted">
-          © {new Date().getFullYear()} Rising Bharat Technology. AnokhaGift is a brand of Rising
-          Bharat Technology.
+          © {new Date().getFullYear()} AnokhaGift.
         </p>
       </section>
     </div>
