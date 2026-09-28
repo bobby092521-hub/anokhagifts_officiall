@@ -21,6 +21,9 @@ export const SETTING_COD_ALLOW_PERSONALIZED = "cod.allow_personalized";
 export const DEFAULT_SHIPPING_FLAT_INR = "79.00";
 export const DEFAULT_COD_SURCHARGE_INR = "40.00";
 
+/** Fixed amount collected online for Cash on Delivery. Customer cannot change this. */
+export const COD_ADVANCE_INR = "50.00";
+
 /** Soft hold while Razorpay checkout is in progress. */
 export const INVENTORY_RESERVATION_TTL_MINUTES = Number(
   process.env.INVENTORY_RESERVATION_TTL_MINUTES ?? "15",

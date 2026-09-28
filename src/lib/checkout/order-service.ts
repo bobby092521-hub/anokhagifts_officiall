@@ -66,6 +66,9 @@ export async function createDraftOrderForOnlineCheckout(input: {
   shipping: AddressSnapshot;
   billing: AddressSnapshot;
   breakdown: CheckoutTotalsBreakdown;
+  paymentMethod?: "RAZORPAY" | "COD";
+  /** Amount sent to Razorpay. Defaults to the order grand total. */
+  chargeAmount?: string;
 }): Promise<{
   orderId: string;
   orderNumber: string;
@@ -113,7 +116,7 @@ export async function createDraftOrderForOnlineCheckout(input: {
       customerMobileSnapshot: input.contact.mobile,
       guestAccessTokenHash,
       status: "DRAFT",
-      paymentMethodSnapshot: "RAZORPAY",
+      paymentMethodSnapshot: input.paymentMethod ?? "RAZORPAY",
       currency: input.breakdown.currency,
       subtotal: toDecimal(input.breakdown.subtotal),
       discountAmount: toDecimal(input.breakdown.discountAmount),
@@ -191,10 +194,10 @@ export async function createDraftOrderForOnlineCheckout(input: {
       publicId: generatePaymentPublicId(),
       orderId: order.id,
       provider: "razorpay",
-      method: "RAZORPAY",
+      method: input.paymentMethod ?? "RAZORPAY",
       status: "CREATED",
       currency: input.breakdown.currency,
-      amount: toDecimal(input.breakdown.grandTotal),
+      amount: toDecimal(input.chargeAmount ?? input.breakdown.grandTotal),
     },
   });
 

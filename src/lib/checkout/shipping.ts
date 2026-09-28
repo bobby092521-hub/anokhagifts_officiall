@@ -22,6 +22,9 @@ export type ShippingRuleSnapshot = {
   appliedCodSurcharge: string;
   totalShipping: string;
   reason: string;
+  /** Extra ₹50 paid online for Cash on Delivery. The prepaid order total is collected at delivery. */
+  codAdvanceInr?: string;
+  amountDueOnDelivery?: string;
 };
 
 export type ShippingQuote = {

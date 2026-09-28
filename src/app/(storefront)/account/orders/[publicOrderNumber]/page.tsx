@@ -79,7 +79,9 @@ export default async function AccountOrderDetailPage({
         <p className="mt-2 text-muted">
           {(order.placedAt ?? order.createdAt).toLocaleString("en-IN")} ·{" "}
           {order.status.replaceAll("_", " ")}
-          {payment ? ` · ${payment.method} / ${payment.status}` : null}
+          {payment
+            ? ` · ${payment.method === "COD" ? "Cash on Delivery" : "Prepaid"} / ${payment.status.replaceAll("_", " ")}`
+            : null}
         </p>
         <p className="mt-1 text-sm text-muted">
           Production: {order.productionStatus.replaceAll("_", " ")}

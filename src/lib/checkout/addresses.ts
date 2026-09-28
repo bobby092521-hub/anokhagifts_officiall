@@ -56,6 +56,36 @@ function cleanText(value: string | null | undefined, max: number): string | null
   return cleaned.slice(0, max);
 }
 
+export function addressFieldErrors(
+  prefix: "shipping" | "billing",
+  input: AddressInput,
+): Record<string, string> {
+  const errors: Record<string, string> = {};
+  const key = (suffix: string) => `${prefix}${suffix}`;
+
+  const fullName = cleanText(input.fullName, 150);
+  if (!fullName || fullName.length < 2) {
+    errors[key("FullName")] = "Enter a full name.";
+  }
+
+  const mobileResult = validateIndianMobile(input.mobile ?? "");
+  if (!mobileResult.ok) errors[key("Mobile")] = mobileResult.error;
+
+  const line1 = cleanText(input.line1, 255);
+  if (!line1) errors[key("Line1")] = "Enter address line 1.";
+
+  const city = cleanText(input.city, 100);
+  if (!city) errors[key("City")] = "Enter a city.";
+
+  const stateResult = resolveIndianState(input.state ?? "");
+  if (!stateResult.ok) errors[key("State")] = stateResult.error;
+
+  const pinResult = validateIndianPin(input.pinCode ?? "");
+  if (!pinResult.ok) errors[key("PinCode")] = pinResult.error;
+
+  return errors;
+}
+
 export function validateAddressSnapshot(input: AddressInput): AddressValidationResult {
   const errors: string[] = [];
   const fullName = cleanText(input.fullName, 150);

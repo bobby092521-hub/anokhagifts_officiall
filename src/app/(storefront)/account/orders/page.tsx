@@ -73,7 +73,7 @@ export default async function PastOrdersPage() {
                       {(order.placedAt ?? order.createdAt).toLocaleDateString("en-IN")} ·{" "}
                       {order.status.replaceAll("_", " ")}
                       {payment
-                        ? ` · ${payment.method} ${payment.status.replaceAll("_", " ")}`
+                        ? ` · ${payment.method === "COD" ? "Cash on Delivery" : "Prepaid"} ${payment.status.replaceAll("_", " ")}`
                         : null}
                     </p>
                     <p className="text-sm text-muted">

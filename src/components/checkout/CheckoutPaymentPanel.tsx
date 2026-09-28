@@ -7,12 +7,16 @@ import {
   verifyRazorpayCallbackAction,
 } from "@/app/actions/checkout";
 import { Button } from "@/components/ui/Button";
+import { formatINR } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 declare global {
   interface Window {
     Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
   }
 }
+
+const COD_ADVANCE = 50;
 
 function loadRazorpayScript(): Promise<boolean> {
   return new Promise((resolve) => {
@@ -37,13 +41,17 @@ export function CheckoutPaymentPanel({
   pricingHash: string;
   idempotencyKey: string;
   grandTotal: string;
-  /** @deprecated COD is disabled — kept optional for compatibility */
+  /** @deprecated COD is selected in this panel */
   codEligible?: boolean;
 }) {
   const router = useRouter();
+  const [mode, setMode] = useState<"PREPAID" | "COD">("PREPAID");
   const [ack, setAck] = useState(true);
   const [onlineMessage, setOnlineMessage] = useState<string | null>(null);
   const [pendingOnline, startOnline] = useTransition();
+
+  const prepaid = Number(grandTotal);
+  const dueOnDelivery = prepaid;
 
   async function startRazorpay() {
     setOnlineMessage(null);
@@ -55,6 +63,7 @@ export function CheckoutPaymentPanel({
     fd.set("previewAck", "on");
     fd.set("pricingHash", pricingHash);
     fd.set("idempotencyKey", idempotencyKey);
+    fd.set("paymentMode", mode);
     startOnline(async () => {
       const result = await createRazorpayCheckoutAction({}, fd);
       if (!result.ok || !result.razorpay || !result.attemptPublicId) {
@@ -125,6 +134,85 @@ export function CheckoutPaymentPanel({
         </div>
       ) : null}
 
+      <fieldset className="space-y-3">
+        <legend className="font-heading text-xl text-brand-blue">Payment method</legend>
+        <p className="text-sm text-muted">
+          Choose how you want to pay. Cash on Delivery adds an extra ₹50 now, then you pay the prepaid amount in cash on delivery.
+        </p>
+
+        <label
+          className={cn(
+            "flex cursor-pointer items-start gap-3 rounded-brand-lg border px-4 py-4 transition",
+            mode === "PREPAID"
+              ? "border-brand-blue bg-[#F4F7FF] shadow-brand-sm"
+              : "border-soft-border bg-white hover:border-brand-blue/40",
+          )}
+        >
+          <input
+            type="radio"
+            name="paymentMode"
+            value="PREPAID"
+            className="mt-1"
+            checked={mode === "PREPAID"}
+            onChange={() => setMode("PREPAID")}
+          />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-charcoal">Prepaid</span>
+            <span className="mt-1 block text-sm text-muted">
+              Pay the full order amount now. No extra delivery charge.
+            </span>
+            <span className="mt-2 block text-sm font-semibold text-brand-blue">
+              Pay now {formatINR(prepaid)}
+            </span>
+          </span>
+        </label>
+
+        <div>
+          <label
+            className={cn(
+              "flex cursor-pointer items-start gap-3 rounded-brand-lg border px-4 py-4 transition",
+              mode === "COD"
+                ? "border-brand-blue bg-[#F4F7FF] shadow-brand-sm"
+                : "border-soft-border bg-white hover:border-brand-blue/40",
+              mode === "COD" ? "rounded-b-2xl border-b-0" : "",
+            )}
+          >
+            <input
+              type="radio"
+              name="paymentMode"
+              value="COD"
+              className="mt-1"
+              checked={mode === "COD"}
+              onChange={() => setMode("COD")}
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold text-charcoal">Cash on Delivery</span>
+              <span className="mt-1 block text-sm text-muted">
+                Pay ₹50 extra now. On delivery, pay the same amount as Prepaid, in cash.
+              </span>
+            </span>
+          </label>
+
+          {mode === "COD" ? (
+            <div
+              role="status"
+              className="rounded-b-2xl border border-t-0 border-brand-blue bg-warm-ivory px-4 py-4 text-sm leading-relaxed text-charcoal"
+            >
+              <p className="font-semibold text-brand-blue">How Cash on Delivery works</p>
+              <p className="mt-1">
+                Pay <strong>{formatINR(COD_ADVANCE)} extra</strong> now. This delivery charge is
+                added only for Cash on Delivery, and it cannot be changed.
+              </p>
+              <p className="mt-2">
+                When your order is delivered, pay{" "}
+                <strong>{formatINR(dueOnDelivery)}</strong> in cash. That is the same amount as
+                Prepaid.
+              </p>
+            </div>
+          ) : null}
+        </div>
+      </fieldset>
+
       <label className="flex items-start gap-3 text-sm">
         <input
           type="checkbox"
@@ -144,12 +232,19 @@ export function CheckoutPaymentPanel({
         onClick={() => void startRazorpay()}
         className="w-full uppercase tracking-wide"
       >
-        {pendingOnline ? "Starting Razorpay…" : `Pay now · ₹${grandTotal}`}
+        {pendingOnline
+          ? "Starting Razorpay…"
+          : mode === "COD"
+            ? `Pay ${formatINR(COD_ADVANCE)} & continue`
+            : `Pay now · ${formatINR(prepaid)}`}
       </Button>
 
       <p className="text-xs text-muted">
-        Pay securely with UPI, cards or netbanking via Razorpay. Cash on Delivery is not available.
-        Anokha Gift never collects card numbers, CVV or UPI PIN.
+        Card, UPI and netbanking stay inside Razorpay. Anokha Gifts never collects card numbers,
+        CVV or UPI PIN.
+        {mode === "COD"
+          ? ` The extra ₹50 is paid online. Keep ${formatINR(dueOnDelivery)} ready in cash when the order is delivered.`
+          : " Prepaid pays the full order amount."}
       </p>
     </div>
   );

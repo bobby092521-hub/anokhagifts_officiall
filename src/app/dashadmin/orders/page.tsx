@@ -6,6 +6,10 @@ import { decimalToString } from "@/lib/money";
 import { formatINR } from "@/lib/utils";
 import { buildPageMetadata } from "@/lib/seo";
 
+function paymentModeLabel(method: string | null | undefined): string {
+  return method === "COD" ? "Cash on Delivery" : "Prepaid";
+}
+
 export const dynamic = "force-dynamic";
 export const metadata = buildPageMetadata({
   title: "Orders",
@@ -42,7 +46,9 @@ export default async function AdminOrdersPage({
     take: 50,
     include: {
       payments: { take: 1, orderBy: { createdAt: "desc" } },
-      _count: { select: { items: true } },
+      items: {
+        select: { id: true, productName: true, quantity: true, unitPrice: true },
+      },
     },
   });
 
@@ -74,8 +80,10 @@ export default async function AdminOrdersPage({
               <th className="px-3 py-2">Order</th>
               <th className="px-3 py-2">Customer</th>
               <th className="px-3 py-2">Status</th>
+              <th className="px-3 py-2">Mode</th>
               <th className="px-3 py-2">Payment</th>
               <th className="px-3 py-2">Items</th>
+              <th className="px-3 py-2">Product price</th>
               <th className="px-3 py-2">Total</th>
             </tr>
           </thead>
@@ -104,9 +112,40 @@ export default async function AdminOrdersPage({
                   </td>
                   <td className="px-3 py-2">{order.status}</td>
                   <td className="px-3 py-2">
-                    {payment ? `${payment.method} / ${payment.status}` : "—"}
+                    <span
+                      className={
+                        (order.paymentMethodSnapshot ?? payment?.method) === "COD"
+                          ? "inline-flex rounded-full bg-warm-ivory px-2.5 py-1 text-xs font-semibold text-brand-gold-dark"
+                          : "inline-flex rounded-full bg-[#E8F0FF] px-2.5 py-1 text-xs font-semibold text-brand-blue"
+                      }
+                    >
+                      {paymentModeLabel(order.paymentMethodSnapshot ?? payment?.method)}
+                    </span>
                   </td>
-                  <td className="px-3 py-2">{order._count.items}</td>
+                  <td className="px-3 py-2">
+                    {payment ? payment.status : "—"}
+                  </td>
+                  <td className="px-3 py-2">
+                    <ul className="space-y-1">
+                      {order.items.map((item) => (
+                        <li key={item.id}>
+                          {item.productName} × {item.quantity}
+                          <span className="mt-0.5 block text-xs text-muted">
+                            {formatINR(Number(decimalToString(item.unitPrice) ?? 0))} each
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                  <td className="px-3 py-2 font-medium">
+                    {formatINR(
+                      Math.max(
+                        0,
+                        Number(decimalToString(order.subtotal) ?? 0) -
+                          Number(decimalToString(order.discountAmount) ?? 0),
+                      ),
+                    )}
+                  </td>
                   <td className="px-3 py-2">
                     {formatINR(Number(decimalToString(order.grandTotal) ?? 0))}
                   </td>

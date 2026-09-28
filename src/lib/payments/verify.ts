@@ -168,10 +168,12 @@ export async function finalizeCapturedPayment(input: {
     });
     const payment = await prisma.payment.findUnique({
       where: { id: input.localPaymentId },
-      select: { orderId: true },
+      select: { orderId: true, method: true },
     });
     if (payment) {
-      await runPostOrderConfirmedHooks(payment.orderId, { cod: false });
+      await runPostOrderConfirmedHooks(payment.orderId, {
+        cod: payment.method === "COD",
+      });
     }
   }
   return result;

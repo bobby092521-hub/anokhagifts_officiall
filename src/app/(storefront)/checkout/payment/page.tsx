@@ -7,7 +7,6 @@ import { resolveCartIdentity } from "@/lib/cart/context";
 import { validateCheckoutEligibility } from "@/lib/checkout/eligibility";
 import { previewCheckoutTotalsAction, readCheckoutSession } from "@/app/actions/checkout";
 import { buildPageMetadata } from "@/lib/seo";
-import { formatINR } from "@/lib/utils";
 import type { CheckoutTotalsBreakdown } from "@/lib/checkout/totals";
 import { generateIdempotencyKey } from "@/lib/checkout/attempt";
 
@@ -44,8 +43,8 @@ export default async function CheckoutPaymentPage() {
         <CheckoutProgress step="payment" />
         <h1 className="font-heading text-hero text-brand-blue">Payment</h1>
         <p className="mt-3 text-muted">
-          Payable now: <strong>{formatINR(Number(breakdown.grandTotal))}</strong>. Card and UPI
-          details are collected only inside Razorpay Checkout. Cash on Delivery is not available.
+          Prepaid collects the full order now. Cash on Delivery adds an extra ₹50 now, then you
+          pay that same order amount in cash when it is delivered.
         </p>
         <div className="mt-8 max-w-xl">
           <CheckoutPaymentPanel

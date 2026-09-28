@@ -7,6 +7,7 @@ import { resolveCartIdentity } from "@/lib/cart/context";
 import { validateCheckoutEligibility } from "@/lib/checkout/eligibility";
 import {
   validateAddressSnapshot,
+  addressFieldErrors,
   loadOwnedAddressSnapshot,
   type AddressInput,
 } from "@/lib/checkout/addresses";
@@ -19,7 +20,7 @@ import {
 } from "@/lib/checkout/attempt";
 import { createDraftOrderForOnlineCheckout } from "@/lib/checkout/order-service";
 import { reserveInventoryForAttempt } from "@/lib/checkout/inventory";
-import { toDecimal } from "@/lib/checkout/money";
+import { roundMoney, serializeMoney, toDecimal } from "@/lib/checkout/money";
 import {
   defaultCreateRazorpayOrder,
   getRazorpayPublicKeyId,
@@ -31,7 +32,7 @@ import {
 import { auditCheckoutEvent } from "@/lib/checkout/audit";
 import { prisma } from "@/lib/db/prisma";
 import { validateEmail, validateIndianMobile } from "@/lib/checkout/india";
-import { CHECKOUT_CURRENCY } from "@/lib/checkout/config";
+import { CHECKOUT_CURRENCY, COD_ADVANCE_INR } from "@/lib/checkout/config";
 
 export type CheckoutActionState = {
   ok?: boolean;
@@ -53,6 +54,8 @@ export type CheckoutActionState = {
   paymentStatus?: string;
   orderStatus?: string;
   redirectTo?: string;
+  fieldErrors?: Record<string, string>;
+  focusField?: string;
 };
 
 function parseAddress(prefix: string, formData: FormData): AddressInput {
@@ -134,11 +137,23 @@ export async function saveCheckoutAddressAction(
   const contactMobileRaw = String(formData.get("contactMobile") ?? "");
   const emailResult = validateEmail(contactEmailRaw);
   const mobileResult = validateIndianMobile(contactMobileRaw);
+  const fieldErrors: Record<string, string> = {};
   if (!contactName || contactName.length < 2) {
-    return { ok: false, error: "Contact name is required." };
+    fieldErrors.contactName = "Enter your full name.";
   }
-  if (!emailResult.ok) return { ok: false, error: emailResult.error };
-  if (!mobileResult.ok) return { ok: false, error: mobileResult.error };
+  if (!emailResult.ok) fieldErrors.contactEmail = emailResult.error;
+  if (!mobileResult.ok) fieldErrors.contactMobile = mobileResult.error;
+  if (Object.keys(fieldErrors).length > 0) {
+    const focusField = ["contactName", "contactMobile", "contactEmail"].find(
+      (name) => fieldErrors[name],
+    );
+    return {
+      ok: false,
+      error: focusField ? fieldErrors[focusField] : "Check the highlighted field.",
+      fieldErrors,
+      focusField,
+    };
+  }
 
   const contact: ContactSnapshot = {
     fullName: contactName,
@@ -155,8 +170,29 @@ export async function saveCheckoutAddressAction(
     if (!owned.ok) return { ok: false, error: owned.errors.join(" "), errors: owned.errors };
     shipping = owned.snapshot;
   } else {
-    const validated = validateAddressSnapshot(parseAddress("shipping", formData));
-    if (!validated.ok) return { ok: false, error: validated.errors.join(" "), errors: validated.errors };
+    const shippingInput = parseAddress("shipping", formData);
+    const shippingErrors = addressFieldErrors("shipping", shippingInput);
+    if (Object.keys(shippingErrors).length > 0) {
+      const order = [
+        "shippingFullName",
+        "shippingMobile",
+        "shippingLine1",
+        "shippingCity",
+        "shippingState",
+        "shippingPinCode",
+      ];
+      const focusField = order.find((name) => shippingErrors[name]) ?? Object.keys(shippingErrors)[0];
+      return {
+        ok: false,
+        error: shippingErrors[focusField] ?? "Check the highlighted field.",
+        fieldErrors: shippingErrors,
+        focusField,
+      };
+    }
+    const validated = validateAddressSnapshot(shippingInput);
+    if (!validated.ok) {
+      return { ok: false, error: validated.errors[0] ?? "Check the shipping address." };
+    }
     shipping = validated.snapshot;
   }
 
@@ -168,9 +204,28 @@ export async function saveCheckoutAddressAction(
       if (!owned.ok) return { ok: false, error: owned.errors.join(" "), errors: owned.errors };
       billing = owned.snapshot;
     } else {
-      const validated = validateAddressSnapshot(parseAddress("billing", formData));
+      const billingInput = parseAddress("billing", formData);
+      const billingErrors = addressFieldErrors("billing", billingInput);
+      if (Object.keys(billingErrors).length > 0) {
+        const order = [
+          "billingFullName",
+          "billingMobile",
+          "billingLine1",
+          "billingCity",
+          "billingState",
+          "billingPinCode",
+        ];
+        const focusField = order.find((name) => billingErrors[name]) ?? Object.keys(billingErrors)[0];
+        return {
+          ok: false,
+          error: billingErrors[focusField] ?? "Check the highlighted field.",
+          fieldErrors: billingErrors,
+          focusField,
+        };
+      }
+      const validated = validateAddressSnapshot(billingInput);
       if (!validated.ok) {
-        return { ok: false, error: validated.errors.join(" "), errors: validated.errors };
+        return { ok: false, error: validated.errors[0] ?? "Check the billing address." };
       }
       billing = validated.snapshot;
     }
@@ -267,6 +322,30 @@ export async function createRazorpayCheckoutAction(
     };
   }
 
+  const isCod = String(formData.get("paymentMode") ?? "") === "COD";
+  let breakdown = totals.breakdown;
+  let chargeAmount = breakdown.grandTotal;
+  if (isCod) {
+    const prepaidTotal = toDecimal(breakdown.grandTotal);
+    const advance = toDecimal(COD_ADVANCE_INR);
+    const shippingWithAdvance = roundMoney(toDecimal(breakdown.shippingAmount).plus(advance));
+    breakdown = {
+      ...breakdown,
+      shippingAmount: serializeMoney(shippingWithAdvance),
+      grandTotal: serializeMoney(roundMoney(prepaidTotal.plus(advance))),
+      shippingSnapshot: {
+        ...breakdown.shippingSnapshot,
+        appliedCodSurcharge: COD_ADVANCE_INR,
+        totalShipping: serializeMoney(shippingWithAdvance),
+        codAdvanceInr: COD_ADVANCE_INR,
+        amountDueOnDelivery: serializeMoney(prepaidTotal),
+        reason:
+          "Extra ₹50 Cash on Delivery charge is paid online. The full prepaid order amount is collected in cash at delivery.",
+      },
+    };
+    chargeAmount = serializeMoney(advance);
+  }
+
   const keyId = getRazorpayPublicKeyId();
   if (!keyId) {
     return {
@@ -276,8 +355,9 @@ export async function createRazorpayCheckoutAction(
     };
   }
 
-  const idempotencyKey =
+  const baseKey =
     String(formData.get("idempotencyKey") ?? "").trim() || generateIdempotencyKey();
+  const idempotencyKey = `${baseKey}:${isCod ? "COD" : "PRE"}`.slice(0, 80);
 
   const result = await prisma.$transaction(async (db) => {
     const attempt = await getOrCreateCheckoutAttempt({
@@ -285,14 +365,14 @@ export async function createRazorpayCheckoutAction(
       cartId: eligibility.cart.id,
       idempotencyKey,
       cartSnapshotHash: eligibility.cartSnapshotHash,
-      pricingHash: totals.breakdown.pricingHash,
-      amount: totals.breakdown.grandTotal,
-      paymentMethod: "RAZORPAY",
+      pricingHash: breakdown.pricingHash,
+      amount: chargeAmount,
+      paymentMethod: isCod ? "COD" : "RAZORPAY",
       contact: session.contact as ContactSnapshot,
       shipping: session.shipping as never,
       billing: session.billing as never,
-      breakdown: totals.breakdown,
-      couponCode: totals.breakdown.couponCode,
+      breakdown,
+      couponCode: breakdown.couponCode,
       db,
     });
     if (!attempt.ok) return attempt;
@@ -305,7 +385,9 @@ export async function createRazorpayCheckoutAction(
       contact: session.contact as ContactSnapshot,
       shipping: session.shipping as never,
       billing: session.billing as never,
-      breakdown: totals.breakdown,
+      breakdown,
+      paymentMethod: isCod ? "COD" : "RAZORPAY",
+      chargeAmount,
     });
 
     const payment = await db.payment.findUniqueOrThrow({ where: { id: draft.paymentId } });
@@ -327,10 +409,13 @@ export async function createRazorpayCheckoutAction(
       }
 
       const providerOrder = await defaultCreateRazorpayOrder({
-        amountInr: totals.breakdown.grandTotal,
+        amountInr: chargeAmount,
         currency: CHECKOUT_CURRENCY,
         receipt: payment.publicId,
-        notes: { attempt: attempt.attempt.publicId },
+        notes: {
+          attempt: attempt.attempt.publicId,
+          mode: isCod ? "COD_ADVANCE" : "PREPAID",
+        },
       });
       providerOrderId = providerOrder.id;
       await db.payment.update({
@@ -352,7 +437,11 @@ export async function createRazorpayCheckoutAction(
       entityType: "Payment",
       entityId: draft.paymentId,
       event: "razorpay_order_created",
-      metadata: { attemptPublicId: attempt.attempt.publicId },
+      metadata: {
+        attemptPublicId: attempt.attempt.publicId,
+        mode: isCod ? "COD" : "PREPAID",
+        chargeAmount,
+      },
     });
 
     const contact = session.contact as ContactSnapshot;
@@ -363,10 +452,12 @@ export async function createRazorpayCheckoutAction(
       razorpay: {
         keyId,
         orderId: providerOrderId!,
-        amount: Math.round(Number(toDecimal(totals.breakdown.grandTotal).mul(100).toFixed(0))),
+        amount: Math.round(Number(toDecimal(chargeAmount).mul(100).toFixed(0))),
         currency: CHECKOUT_CURRENCY,
-        name: "Anokha Gift",
-        description: `Order ${draft.orderNumber}`,
+        name: "Anokha Gifts",
+        description: isCod
+          ? `COD delivery charge · ${draft.orderNumber}`
+          : `Order ${draft.orderNumber}`,
         prefill: {
           name: contact.fullName,
           email: contact.email,
