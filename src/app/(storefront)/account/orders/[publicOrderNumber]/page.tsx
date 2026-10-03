@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { AccountNav } from "@/components/account/AccountNav";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { prisma } from "@/lib/db/prisma";
 import { getSession } from "@/lib/auth/session";
@@ -70,12 +71,13 @@ export default async function AccountOrderDetailPage({
         items={[
           { label: "Home", href: "/" },
           { label: "Account", href: "/account" },
-          { label: "Orders", href: "/account/orders" },
+          { label: "My Orders", href: "/account/orders" },
           { label: order.orderNumber },
         ]}
       />
       <section className="container-brand pb-20 pt-4">
         <h1 className="font-heading text-hero text-brand-blue">{order.orderNumber}</h1>
+        <AccountNav />
         <p className="mt-2 text-muted">
           {(order.placedAt ?? order.createdAt).toLocaleString("en-IN")} ·{" "}
           {order.status.replaceAll("_", " ")}
@@ -86,8 +88,29 @@ export default async function AccountOrderDetailPage({
         <p className="mt-1 text-sm text-muted">
           Production: {order.productionStatus.replaceAll("_", " ")}
         </p>
-        <p className="mt-2 font-semibold">
-          Total {formatINR(Number(decimalToString(order.grandTotal) ?? 0))}
+        <p className="mt-2 text-sm text-muted">
+          Product price{" "}
+          <span className="font-semibold text-charcoal">
+            {formatINR(
+              Math.max(
+                0,
+                Number(decimalToString(order.subtotal) ?? 0) -
+                  Number(decimalToString(order.discountAmount) ?? 0),
+              ),
+            )}
+          </span>
+          <span className="mx-2">·</span>
+          Paid{" "}
+          <span className="font-semibold text-charcoal">
+            {formatINR(
+              payment &&
+                (payment.status === "CAPTURED" ||
+                  payment.status === "PARTIALLY_REFUNDED" ||
+                  payment.status === "REFUNDED")
+                ? Number(decimalToString(payment.amount) ?? 0)
+                : 0,
+            )}
+          </span>
         </p>
 
         {order.invoices[0] ? (
@@ -148,7 +171,7 @@ export default async function AccountOrderDetailPage({
         </ol>
         <p className="mt-8">
           <Link href="/account/orders" className="font-semibold text-brand-blue hover:underline">
-            ← All orders
+            ← My Orders
           </Link>
         </p>
       </section>

@@ -154,7 +154,7 @@ export default async function OrderConfirmationPage({
               href="/account/orders"
               className="font-semibold text-brand-blue hover:underline"
             >
-              View order history
+              My Orders
             </Link>
           ) : null}
           <Link href="/shop" className="font-semibold text-brand-blue hover:underline">

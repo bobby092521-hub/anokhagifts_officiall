@@ -9,7 +9,14 @@ import { countWishlistItems } from "@/lib/wishlist/service";
 export type CartWishlistCounts = {
   cart: number;
   wishlist: number;
+  orders: number;
 };
+
+export async function countCustomerOrders(userId: string): Promise<number> {
+  return prisma.order.count({
+    where: { userId, status: { not: "DRAFT" } },
+  });
+}
 
 /** Read-only counts for header — never creates a guest cart. */
 export async function getCartWishlistCounts(): Promise<CartWishlistCounts> {
@@ -24,12 +31,13 @@ export async function getCartWishlistCounts(): Promise<CartWishlistCounts> {
         }))._sum.quantity ?? 0)
       : 0;
     const wishlist = await countWishlistItems(userId);
-    return { cart: cartCount, wishlist };
+    const orders = await countCustomerOrders(userId);
+    return { cart: cartCount, wishlist, orders };
   }
 
   const guestHash = await getGuestTokenHashFromCookie();
   if (!guestHash) {
-    return { cart: 0, wishlist: 0 };
+    return { cart: 0, wishlist: 0, orders: 0 };
   }
 
   const cart = await findActiveCart(prisma, {
@@ -44,5 +52,5 @@ export async function getCartWishlistCounts(): Promise<CartWishlistCounts> {
       }))._sum.quantity ?? 0)
     : 0;
 
-  return { cart: cartCount, wishlist: 0 };
+  return { cart: cartCount, wishlist: 0, orders: 0 };
 }

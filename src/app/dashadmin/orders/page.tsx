@@ -87,7 +87,6 @@ export default async function AdminOrdersPage({
               <th className="px-3 py-2">Items</th>
               <th className="px-3 py-2">Product price</th>
               <th className="px-3 py-2">Paid</th>
-              <th className="px-3 py-2">Total</th>
             </tr>
           </thead>
           <tbody>
@@ -155,9 +154,6 @@ export default async function AdminOrdersPage({
                   </td>
                   <td className="px-3 py-2 font-medium">
                     {formatINR(paid)}
-                  </td>
-                  <td className="px-3 py-2">
-                    {formatINR(Number(decimalToString(order.grandTotal) ?? 0))}
                   </td>
                 </tr>
               );

@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/account", label: "Overview" },
+  { href: "/account/orders", label: "My Orders", requiresOrders: true },
   { href: "/account/profile", label: "Profile" },
   { href: "/account/addresses", label: "Addresses" },
   { href: "/account/security", label: "Security" },
@@ -16,12 +17,13 @@ function isLinkActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function AccountSubnav() {
+export function AccountSubnav({ showOrders = false }: { showOrders?: boolean }) {
   const pathname = usePathname();
+  const visible = links.filter((item) => !("requiresOrders" in item) || showOrders);
 
   return (
     <nav aria-label="Account sections" className="mb-8 flex flex-wrap gap-2">
-      {links.map((item) => {
+      {visible.map((item) => {
         const active = isLinkActive(pathname, item.href);
         return (
           <Link

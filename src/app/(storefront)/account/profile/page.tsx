@@ -1,5 +1,5 @@
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
-import { AccountSubnav } from "@/components/account/AccountSubnav";
+import { AccountNav } from "@/components/account/AccountNav";
 import { ProfileForm } from "@/components/account/ProfileForm";
 import { requireCustomerSession } from "@/lib/auth/authorize";
 import { prisma } from "@/lib/db/prisma";
@@ -37,7 +37,7 @@ export default async function AccountProfilePage() {
         <p className="mt-3 text-muted">
           Update your name and mobile. Email is managed separately and cannot be changed here.
         </p>
-        <AccountSubnav />
+        <AccountNav />
         <p className="mb-6 text-sm text-muted">
           Account email: <span className="font-semibold text-charcoal">{user.email ?? "—"}</span>
         </p>

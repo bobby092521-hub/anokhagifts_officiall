@@ -1,5 +1,5 @@
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
-import { AccountSubnav } from "@/components/account/AccountSubnav";
+import { AccountNav } from "@/components/account/AccountNav";
 import { ChangePasswordForm, SessionsPanel } from "@/components/account/SecurityPanel";
 import { requireCustomerSession } from "@/lib/auth/authorize";
 import { listActiveSessions } from "@/lib/auth/session";
@@ -37,7 +37,7 @@ export default async function AccountSecurityPage() {
       <section className="container-brand pb-20 pt-4">
         <h1 className="font-heading text-hero text-brand-blue">Security</h1>
         <p className="mt-3 text-muted">Keep your account secure with a strong password.</p>
-        <AccountSubnav />
+        <AccountNav />
         <div className="space-y-12">
           <div>
             <h2 className="font-heading text-2xl text-brand-blue">Change password</h2>
