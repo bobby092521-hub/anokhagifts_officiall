@@ -61,9 +61,7 @@ export default async function CheckoutReviewPage() {
       <section className="container-brand pb-20 pt-4">
         <CheckoutProgress step="review" />
         <h1 className="font-heading text-hero text-brand-blue">Review your order</h1>
-        <p className="mt-3 text-muted">
-          Prices, tax and shipping are calculated on the server. Browser totals are ignored.
-        </p>
+        <p className="mt-3 text-muted">Check the items and the product total before you pay.</p>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="space-y-6">
@@ -96,7 +94,7 @@ export default async function CheckoutReviewPage() {
                     <li key={line.cartItemId} className="px-4 py-3 text-sm">
                       <p className="font-semibold">{item?.product.name ?? "Item"}</p>
                       <p className="text-muted">
-                        Qty {line.quantity} · Line {formatINR(Number(line.lineTotal))}
+                        Qty {line.quantity} · {formatINR(Number(line.lineSubtotal))}
                       </p>
                     </li>
                   );
@@ -107,32 +105,12 @@ export default async function CheckoutReviewPage() {
 
           <aside className="rounded-brand-lg border border-soft-border bg-warm-ivory-deep/40 p-5">
             <h2 className="font-heading text-xl text-brand-blue">Order summary</h2>
-            <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between gap-4">
+            <dl className="mt-4">
+              <div className="flex justify-between gap-4 text-base font-semibold">
                 <dt>Subtotal</dt>
                 <dd>{formatINR(Number(breakdown.subtotal))}</dd>
               </div>
-              <div className="flex justify-between gap-4">
-                <dt>Discount{breakdown.couponCode ? ` (${breakdown.couponCode})` : ""}</dt>
-                <dd>−{formatINR(Number(breakdown.discountAmount))}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt>Shipping</dt>
-                <dd>{formatINR(Number(breakdown.shippingAmount))}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt>Tax (GST)</dt>
-                <dd>{formatINR(Number(breakdown.tax.taxTotal))}</dd>
-              </div>
-              <div className="flex justify-between gap-4 border-t border-soft-border pt-2 text-base font-semibold">
-                <dt>Grand total</dt>
-                <dd>{formatINR(Number(breakdown.grandTotal))}</dd>
-              </div>
             </dl>
-            <p className="mt-3 text-xs text-muted">
-              Tax mode: {breakdown.tax.supplyType === "INTRA" ? "CGST+SGST" : "IGST"} · Seller{" "}
-              {breakdown.tax.sellerStateCode} → {breakdown.tax.destinationStateCode}
-            </p>
             <Link
               href="/checkout/payment"
               className="btn-tap mt-6 inline-flex w-full items-center justify-center rounded-full bg-brand-blue px-6 py-3 font-semibold text-white"

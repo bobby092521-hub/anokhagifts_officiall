@@ -98,7 +98,7 @@ export function CartView({ cart }: { cart: CartViewData }) {
     <div>
       <h1 className="font-heading text-hero text-brand-blue">Your cart</h1>
       <p className="mt-2 text-muted">Review quantities, gift wrap, and personalization before checkout.</p>
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_320px]">
+      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_22rem]">
       <div className="space-y-6">
         {cart.priceChanged ? (
           <Alert title="Prices updated" variant="info">
@@ -255,11 +255,18 @@ export function CartView({ cart }: { cart: CartViewData }) {
           <span>Subtotal</span>
           <span className="text-brand-blue">{formatInr(cart.subtotal)}</span>
         </div>
-        <p className="mt-2 text-xs text-muted">Shipping and taxes calculated next.</p>
-        <ButtonLink href="/checkout" className="mt-6 w-full">
+        <p className="mt-2 text-xs text-muted">This is the amount you pay at checkout.</p>
+        <ButtonLink
+          href="/checkout"
+          className="mt-6 w-full whitespace-nowrap px-4 py-3 text-center text-sm leading-none tracking-normal"
+        >
           Enter shipping & billing details
         </ButtonLink>
-        <ButtonLink href="/shop" variant="outline" className="mt-3 w-full">
+        <ButtonLink
+          href="/shop"
+          variant="outline"
+          className="mt-3 w-full whitespace-nowrap px-4 py-3 text-center text-sm leading-none tracking-normal"
+        >
           Continue shopping
         </ButtonLink>
       </aside>

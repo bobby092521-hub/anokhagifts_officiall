@@ -207,9 +207,7 @@ export async function calculateCheckoutTotals(input: {
     destinationStateCode: dest.state.code,
   });
 
-  const grandTotal = roundMoney(
-    merchandiseAfterDiscount.plus(tax.taxTotal).plus(shippingQuote.totalShipping),
-  );
+  const grandTotal = subtotal;
 
   const cod = await evaluateCodEligibility({
     pinCode: input.shippingPinCode,
