@@ -5,8 +5,8 @@ export async function HeaderWithCounts() {
   let counts = { cart: 0, wishlist: 0 };
   try {
     counts = await getCartWishlistCounts();
-  } catch (err) {
-    console.warn("[header] cart/wishlist counts unavailable", err);
+  } catch {
+    counts = { cart: 0, wishlist: 0 };
   }
   return <Header cartCount={counts.cart} wishlistCount={counts.wishlist} />;
 }

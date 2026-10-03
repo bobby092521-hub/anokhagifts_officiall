@@ -67,16 +67,6 @@ export default async function OrderConfirmationPage({
     state?: string;
     pinCode?: string;
   } | null;
-  const codAdvance =
-    payment?.method === "COD"
-      ? Number(
-          (order.shippingRuleSnapshot as { codAdvanceInr?: string } | null)?.codAdvanceInr ?? 0,
-        )
-      : 0;
-  const shippingShown = Math.max(
-    0,
-    Number(decimalToString(order.shippingAmount) ?? 0) - codAdvance,
-  );
 
   return (
     <div>
@@ -148,34 +138,12 @@ export default async function OrderConfirmationPage({
             </div>
             <div>
               <h2 className="font-heading text-xl text-brand-blue">Totals</h2>
-              <dl className="mt-2 space-y-1 text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt>Subtotal</dt>
-                  <dd>{formatINR(Number(decimalToString(order.subtotal) ?? 0))}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt>Discount</dt>
-                  <dd>{formatINR(Number(decimalToString(order.discountAmount) ?? 0))}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt>Shipping</dt>
-                  <dd>{formatINR(shippingShown)}</dd>
-                </div>
-                {codAdvance > 0 ? (
-                  <div className="flex justify-between gap-4">
-                    <dt>Cash on Delivery charge</dt>
-                    <dd>{formatINR(codAdvance)}</dd>
-                  </div>
-                ) : null}
-                <div className="flex justify-between gap-4">
-                  <dt>Tax</dt>
-                  <dd>{formatINR(Number(decimalToString(order.taxAmount) ?? 0))}</dd>
-                </div>
-                <div className="flex justify-between gap-4 font-semibold">
-                  <dt>Grand total</dt>
-                  <dd>{formatINR(Number(decimalToString(order.grandTotal) ?? 0))}</dd>
-                </div>
-              </dl>
+            <dl className="mt-2 space-y-1 text-sm">
+              <div className="flex justify-between gap-4 font-semibold">
+                <dt>Subtotal</dt>
+                <dd>{formatINR(Number(decimalToString(order.subtotal) ?? 0))}</dd>
+              </div>
+            </dl>
             </div>
           </div>
         </div>

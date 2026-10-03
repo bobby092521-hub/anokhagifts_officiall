@@ -91,11 +91,15 @@ export async function getActiveBanners(limit = 5): Promise<BannerData[]> {
 }
 
 export async function getPublicSiteSettings(): Promise<Record<string, string>> {
-  const rows = await prisma.siteSetting.findMany({
-    where: { isPublic: true },
-    select: { key: true, value: true },
-  });
-  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  try {
+    const rows = await prisma.siteSetting.findMany({
+      where: { isPublic: true },
+      select: { key: true, value: true },
+    });
+    return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  } catch {
+    return {};
+  }
 }
 
 export async function getPublishedBlogPosts(opts: {

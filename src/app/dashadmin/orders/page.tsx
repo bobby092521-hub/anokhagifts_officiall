@@ -10,6 +10,8 @@ function paymentModeLabel(method: string | null | undefined): string {
   return method === "COD" ? "Cash on Delivery" : "Prepaid";
 }
 
+const PAID_STATUSES = new Set(["CAPTURED", "PARTIALLY_REFUNDED", "REFUNDED"]);
+
 export const dynamic = "force-dynamic";
 export const metadata = buildPageMetadata({
   title: "Orders",
@@ -45,7 +47,7 @@ export default async function AdminOrdersPage({
     orderBy: [{ placedAt: "desc" }, { createdAt: "desc" }],
     take: 50,
     include: {
-      payments: { take: 1, orderBy: { createdAt: "desc" } },
+      payments: { orderBy: { createdAt: "desc" } },
       items: {
         select: { id: true, productName: true, quantity: true, unitPrice: true },
       },
@@ -84,12 +86,17 @@ export default async function AdminOrdersPage({
               <th className="px-3 py-2">Payment</th>
               <th className="px-3 py-2">Items</th>
               <th className="px-3 py-2">Product price</th>
+              <th className="px-3 py-2">Paid</th>
               <th className="px-3 py-2">Total</th>
             </tr>
           </thead>
           <tbody>
             {orders.map((order) => {
               const payment = order.payments[0];
+              const paid = order.payments.reduce((sum, row) => {
+                if (!PAID_STATUSES.has(row.status)) return sum;
+                return sum + Number(decimalToString(row.amount) ?? 0);
+              }, 0);
               return (
                 <tr key={order.id} className="border-b border-soft-border">
                   <td className="px-3 py-2">
@@ -145,6 +152,9 @@ export default async function AdminOrdersPage({
                           Number(decimalToString(order.discountAmount) ?? 0),
                       ),
                     )}
+                  </td>
+                  <td className="px-3 py-2 font-medium">
+                    {formatINR(paid)}
                   </td>
                   <td className="px-3 py-2">
                     {formatINR(Number(decimalToString(order.grandTotal) ?? 0))}
