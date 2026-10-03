@@ -5,7 +5,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata = buildPageMetadata({
   title: "About Us",
   description:
-    "Meet AnokhaGift, a personalised gifting brand creating thoughtful gifts for life's meaningful moments.",
+    "Anokha Gifts creates thoughtful personalised gifts and photo frames, with support by email and WhatsApp.",
   path: "/about",
 });
 

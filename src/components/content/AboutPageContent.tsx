@@ -1,5 +1,9 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
+import { getPublicSiteSettings } from "@/features/content/queries";
+
+const SUPPORT_EMAIL = "anokhagifts1@gmail.com";
+const SUPPORT_MOBILE = "+918750416130";
 
 const VALUES = [
   {
@@ -34,17 +38,128 @@ const VALUES = [
   },
 ] as const;
 
-export function AboutPageContent() {
+const FEEDBACK = [
+  { stars: 5, label: "5 Stars" },
+  { stars: 4, label: "4 Stars" },
+  { stars: 3, label: "3 Stars" },
+  { stars: 2, label: "2 Stars" },
+] as const;
+
+function Stars({ count }: { count: number }) {
   return (
-    <div className="pb-20">
-      <header className="border-b border-soft-border bg-gradient-to-br from-warm-ivory via-white to-warm-ivory-deep">
+    <p className="text-xl tracking-[0.2em] text-brand-gold" aria-hidden="true">
+      {Array.from({ length: 5 }, (_, index) => (index < count ? "★" : "☆")).join(" ")}
+    </p>
+  );
+}
+
+function formatMobile(value: string) {
+  const digits = value.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  if (digits.length === 10) return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  return value;
+}
+
+function whatsappHref(value: string) {
+  const digits = value.replace(/\D/g, "");
+  const withCountry = digits.length === 10 ? `91${digits}` : digits;
+  return `https://wa.me/${withCountry}`;
+}
+
+async function loadSupportContact() {
+  try {
+    const settings = await getPublicSiteSettings();
+    return {
+      email: settings.support_email?.trim() || SUPPORT_EMAIL,
+      mobile: settings.support_mobile?.trim() || SUPPORT_MOBILE,
+    };
+  } catch {
+    return { email: SUPPORT_EMAIL, mobile: SUPPORT_MOBILE };
+  }
+}
+
+export async function AboutPageContent() {
+  const support = await loadSupportContact();
+  const mobileLabel = formatMobile(support.mobile);
+
+  return (
+    <div className="bg-white text-charcoal">
+      <div className="container-brand px-4 py-16 text-center md:py-20">
+        <h1 className="font-heading text-4xl font-bold uppercase tracking-wide text-brand-blue md:text-5xl">
+          Anokha Gifts
+        </h1>
+        <p className="mx-auto mt-4 max-w-2xl text-base text-muted md:text-lg">
+          Thoughtful personalised gifts and photo frames for life&apos;s meaningful moments
+        </p>
+
+        <h2 className="mt-12 font-heading text-2xl font-bold text-brand-blue md:text-3xl">Our Journey</h2>
+        <div className="mx-auto mt-5 max-w-4xl space-y-5 text-sm leading-relaxed text-charcoal md:text-base">
+          <p>
+            Anokha Gifts creates personalised gifts and photo frames for birthdays, anniversaries,
+            weddings, festivals and everyday surprises. Our aim is a simple way to turn a
+            photograph, a name or a message into a gift made for one person.
+          </p>
+          <p>
+            We look after the details that matter: clear product choices, careful personalisation,
+            secure packaging and support from the moment you order until the gift is delivered.
+          </p>
+          <p>
+            From a single keepsake to bulk and corporate gifting, Anokha Gifts is here to help you
+            give something that feels personal.
+          </p>
+        </div>
+
+        <div className="mx-auto mt-14 max-w-xl rounded-brand-xl border border-soft-border bg-warm-ivory px-6 py-8">
+          <h2 className="font-heading text-2xl font-bold text-brand-blue md:text-3xl">
+            Our customer support
+          </h2>
+          <p className="mt-4 text-sm text-charcoal md:text-base">
+            Mail :-{" "}
+            <a href={`mailto:${support.email}`} className="font-semibold text-brand-gold-dark hover:underline">
+              {support.email}
+            </a>
+          </p>
+          <p className="mt-2 text-sm text-charcoal md:text-base">
+            WhatsApp :-{" "}
+            <a
+              href={whatsappHref(support.mobile)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-brand-gold-dark hover:underline"
+            >
+              {mobileLabel}
+            </a>
+          </p>
+          <p className="mt-3 text-sm text-muted">Monday to Saturday, 10:00 AM to 7:00 PM IST</p>
+        </div>
+
+        <h2 className="mt-14 font-heading text-2xl font-bold uppercase tracking-wide text-brand-blue md:text-3xl">
+          Customer feedback
+        </h2>
+        <ul className="mx-auto mt-8 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {FEEDBACK.map((item) => (
+            <li
+              key={item.label}
+              className="rounded-brand-lg border border-soft-border bg-warm-ivory px-4 py-8 shadow-brand-sm"
+            >
+              <Stars count={item.stars} />
+              <p className="mt-4 text-base font-semibold text-charcoal">{item.label}</p>
+              <p className="sr-only">{item.stars} out of 5 stars</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <header className="border-y border-soft-border bg-gradient-to-br from-warm-ivory via-white to-warm-ivory-deep">
         <div className="container-brand py-16 md:py-24">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-gold-dark">
             About AnokhaGift
           </p>
-          <h1 className="mt-4 max-w-3xl font-heading text-hero text-brand-blue">
+          <h2 className="mt-4 max-w-3xl font-heading text-hero text-brand-blue">
             Thoughtful gifts made for your one-of-a-kind moments
-          </h1>
+          </h2>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
             AnokhaGift helps you turn photographs, names, messages and memories into meaningful
             gifts. From birthdays and anniversaries to weddings, festivals and everyday surprises,
@@ -165,7 +280,7 @@ export function AboutPageContent() {
         </div>
       </section>
 
-      <section className="container-brand">
+      <section className="container-brand pb-20">
         <div className="flex flex-col items-start justify-between gap-6 rounded-brand-xl border border-soft-border bg-white px-8 py-10 md:flex-row md:items-center md:px-10">
           <div>
             <h2 className="font-heading text-2xl text-brand-blue md:text-3xl">

@@ -52,8 +52,7 @@ export default async function HomePage() {
     instagramItems = feed.items;
     instagramProfileUrl = feed.profileUrl || instagramProfileUrl;
     instagramUsername = feed.username || instagramUsername;
-  } catch (err) {
-    console.error("[homepage] catalogue load failed", err);
+  } catch {
     loadError =
       "We could not load the homepage catalogue right now. Please try again shortly.";
   }
