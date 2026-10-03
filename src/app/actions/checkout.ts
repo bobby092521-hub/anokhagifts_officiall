@@ -154,6 +154,9 @@ export async function saveCheckoutAddressAction(
       focusField,
     };
   }
+  if (!emailResult.ok || !mobileResult.ok) {
+    return { ok: false, error: "Check the highlighted field." };
+  }
 
   const contact: ContactSnapshot = {
     fullName: contactName,
