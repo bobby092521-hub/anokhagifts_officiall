@@ -5,7 +5,7 @@ import { isCustomerSession } from "@/lib/auth/rbac";
 
 export async function AccountNav() {
   const session = await getSession();
-  const orderCount = isCustomerSession(session)
+  const orderCount = session && isCustomerSession(session)
     ? await countCustomerOrders(session.userId)
     : 0;
 
