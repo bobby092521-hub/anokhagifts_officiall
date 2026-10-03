@@ -75,5 +75,5 @@ export const FOOTER_LINKS = {
 export const ANNOUNCEMENTS = [
   "Free Shipping",
   "Secure Payments",
-  "COD Available",
+  "Cash on Delivery Available",
 ] as const;

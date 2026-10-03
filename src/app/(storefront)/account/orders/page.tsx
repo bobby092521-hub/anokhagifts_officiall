@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AccountNav } from "@/components/account/AccountNav";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { EmptyState } from "@/components/ui/States";
 import { prisma } from "@/lib/db/prisma";
@@ -11,11 +12,13 @@ import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const metadata = buildPageMetadata({
-  title: "Past orders",
-  description: "View your previous Anokha Gift orders.",
+  title: "My Orders",
+  description: "View the orders placed on your Anokha Gifts account.",
   path: "/account/orders",
   noIndex: true,
 });
+
+const PAID_STATUSES = new Set(["CAPTURED", "PARTIALLY_REFUNDED", "REFUNDED"]);
 
 export default async function PastOrdersPage() {
   const session = await getSession();
@@ -31,8 +34,19 @@ export default async function PastOrdersPage() {
     orderBy: [{ placedAt: "desc" }, { createdAt: "desc" }],
     take: 50,
     include: {
-      payments: { select: { status: true, method: true }, take: 1, orderBy: { createdAt: "desc" } },
-      items: { select: { productName: true }, take: 3 },
+      payments: {
+        select: { status: true, method: true, amount: true },
+        orderBy: { createdAt: "desc" },
+      },
+      items: {
+        select: {
+          id: true,
+          productName: true,
+          variantName: true,
+          quantity: true,
+          unitPrice: true,
+        },
+      },
     },
   });
 
@@ -42,51 +56,85 @@ export default async function PastOrdersPage() {
         items={[
           { label: "Home", href: "/" },
           { label: "Account", href: "/account" },
-          { label: "Past orders" },
+          { label: "My Orders" },
         ]}
       />
       <section className="container-brand pb-20 pt-4">
-        <h1 className="font-heading text-hero text-brand-blue">Past orders</h1>
-        <p className="mt-3 text-muted">Orders linked to your signed-in account.</p>
+        <h1 className="font-heading text-hero text-brand-blue">My Orders</h1>
+        <p className="mt-3 text-muted">Products you have ordered on this account.</p>
+        <AccountNav />
         {orders.length === 0 ? (
-          <div className="mt-10">
-            <EmptyState
-              title="No orders yet"
-              description="When you place an order, it will appear here."
-              actionHref="/shop"
-              actionLabel="Browse shop"
-            />
-          </div>
+          <EmptyState
+            title="No orders yet"
+            description="When you place an order, it will appear here."
+            actionHref="/shop"
+            actionLabel="Browse shop"
+          />
         ) : (
-          <ul className="mt-10 divide-y divide-soft-border rounded-brand-lg border border-soft-border bg-surface">
+          <ul className="space-y-4">
             {orders.map((order) => {
-              const total = Number.parseFloat(decimalToString(order.grandTotal) ?? "0");
               const payment = order.payments[0];
+              const paid = order.payments.reduce((sum, row) => {
+                if (!PAID_STATUSES.has(row.status)) return sum;
+                return sum + Number(decimalToString(row.amount) ?? 0);
+              }, 0);
+              const productPrice = Math.max(
+                0,
+                Number(decimalToString(order.subtotal) ?? 0) -
+                  Number(decimalToString(order.discountAmount) ?? 0),
+              );
+              const isCod = (order.paymentMethodSnapshot ?? payment?.method) === "COD";
               return (
                 <li
                   key={order.id}
-                  className="flex flex-col gap-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="rounded-brand-lg border border-soft-border bg-surface p-4 shadow-brand-sm sm:p-5"
                 >
-                  <div>
-                    <p className="font-semibold text-brand-blue">{order.orderNumber}</p>
-                    <p className="text-sm text-muted">
-                      {(order.placedAt ?? order.createdAt).toLocaleDateString("en-IN")} ·{" "}
-                      {order.status.replaceAll("_", " ")}
-                      {payment
-                        ? ` · ${payment.method === "COD" ? "Cash on Delivery" : "Prepaid"} ${payment.status.replaceAll("_", " ")}`
-                        : null}
-                    </p>
-                    <p className="text-sm text-muted">
-                      {order.items.map((i) => i.productName).join(", ")}
-                    </p>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="font-semibold text-brand-blue">{order.orderNumber}</p>
+                      <p className="mt-1 text-sm text-muted">
+                        {(order.placedAt ?? order.createdAt).toLocaleString("en-IN")}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex rounded-full bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-charcoal">
+                        {order.status.replaceAll("_", " ")}
+                      </span>
+                      <span
+                        className={
+                          isCod
+                            ? "inline-flex rounded-full bg-warm-ivory px-2.5 py-1 text-xs font-semibold text-brand-gold-dark"
+                            : "inline-flex rounded-full bg-[#E8F0FF] px-2.5 py-1 text-xs font-semibold text-brand-blue"
+                        }
+                      >
+                        {isCod ? "Cash on Delivery" : "Prepaid"}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-4">
-                    <p className="font-semibold">{formatINR(total)}</p>
+                  <ul className="mt-4 divide-y divide-soft-border rounded-brand-md border border-soft-border">
+                    {order.items.map((item) => (
+                      <li key={item.id} className="px-3 py-2.5 text-sm">
+                        <p className="font-semibold text-charcoal">{item.productName}</p>
+                        <p className="text-muted">
+                          {item.variantName ? `${item.variantName} · ` : null}
+                          Qty {item.quantity} ·{" "}
+                          {formatINR(Number(decimalToString(item.unitPrice) ?? 0))} each
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+                    <p className="text-muted">
+                      Product price{" "}
+                      <span className="font-semibold text-charcoal">{formatINR(productPrice)}</span>
+                      <span className="mx-2">·</span>
+                      Paid <span className="font-semibold text-charcoal">{formatINR(paid)}</span>
+                    </p>
                     <Link
                       href={`/account/orders/${encodeURIComponent(order.orderNumber)}`}
-                      className="text-sm font-semibold text-brand-blue hover:underline"
+                      className="font-semibold text-brand-blue hover:underline"
                     >
-                      Details
+                      View order
                     </Link>
                   </div>
                 </li>

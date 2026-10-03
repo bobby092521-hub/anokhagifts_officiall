@@ -1,5 +1,5 @@
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
-import { AccountSubnav } from "@/components/account/AccountSubnav";
+import { AccountNav } from "@/components/account/AccountNav";
 import { AddressManager } from "@/components/account/AddressManager";
 import { requireCustomerSession } from "@/lib/auth/authorize";
 import { prisma } from "@/lib/db/prisma";
@@ -33,7 +33,7 @@ export default async function AccountAddressesPage() {
         <p className="mt-3 max-w-2xl text-muted">
           Save delivery addresses for checkout. PIN codes must be 6 digits (India).
         </p>
-        <AccountSubnav />
+        <AccountNav />
         <AddressManager addresses={addresses} />
       </section>
     </div>

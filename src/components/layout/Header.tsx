@@ -55,12 +55,44 @@ function CountBadge({ count }: { count: number }) {
   );
 }
 
+function OrdersIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden className="h-[1.15rem] w-[1.15rem]">
+      <path
+        d="M7 3.5h7.2L19 8.2V20a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 20V5a1.5 1.5 0 0 1 1-1.5Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path d="M14 3.5V8h5" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M9 12h6M9 15.5h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function MyOrdersLink({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <Link
+      href="/account/orders"
+      aria-label={`My Orders, ${count} ${count === 1 ? "order" : "orders"}`}
+      title="My Orders"
+      className="btn-tap relative inline-flex w-10 items-center justify-center rounded-full border border-soft-border bg-white text-brand-blue"
+    >
+      <OrdersIcon />
+      <CountBadge count={count} />
+    </Link>
+  );
+}
+
 function UtilityLinks({
   cartCount,
   wishlistCount,
+  orderCount,
 }: {
   cartCount: number;
   wishlistCount: number;
+  orderCount: number;
 }) {
   return (
     <div className="hidden items-center gap-1.5 lg:flex">
@@ -79,6 +111,7 @@ function UtilityLinks({
         <span aria-hidden>♡</span>
         <CountBadge count={wishlistCount} />
       </Link>
+      <MyOrdersLink count={orderCount} />
       <Link
         href="/cart"
         aria-label={`Cart, ${cartCount} items`}
@@ -94,9 +127,11 @@ function UtilityLinks({
 function MobileUtilityLinks({
   cartCount,
   wishlistCount,
+  orderCount,
 }: {
   cartCount: number;
   wishlistCount: number;
+  orderCount: number;
 }) {
   return (
     <div className="flex items-center gap-1.5 lg:hidden">
@@ -115,6 +150,7 @@ function MobileUtilityLinks({
         <span aria-hidden>♡</span>
         <CountBadge count={wishlistCount} />
       </Link>
+      <MyOrdersLink count={orderCount} />
       <Link
         href="/cart"
         aria-label={`Cart, ${cartCount} items`}
@@ -130,9 +166,11 @@ function MobileUtilityLinks({
 export function Header({
   cartCount = 0,
   wishlistCount = 0,
+  orderCount = 0,
 }: {
   cartCount?: number;
   wishlistCount?: number;
+  orderCount?: number;
 }) {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -190,10 +228,18 @@ export function Header({
             ))}
           </nav>
 
-          <UtilityLinks cartCount={cartCount} wishlistCount={wishlistCount} />
+          <UtilityLinks
+            cartCount={cartCount}
+            wishlistCount={wishlistCount}
+            orderCount={orderCount}
+          />
 
           <div className="ml-auto lg:hidden">
-            <MobileUtilityLinks cartCount={cartCount} wishlistCount={wishlistCount} />
+            <MobileUtilityLinks
+              cartCount={cartCount}
+              wishlistCount={wishlistCount}
+              orderCount={orderCount}
+            />
           </div>
         </div>
       </header>
@@ -283,6 +329,19 @@ export function Header({
             })}
           </ul>
           <div className="border-t border-soft-border p-4">
+            {orderCount > 0 ? (
+              <Link
+                href="/account/orders"
+                className="btn-tap mb-2 flex items-center justify-center gap-2 rounded-full border border-soft-border bg-white px-3 py-3 text-sm font-semibold text-brand-blue"
+                onClick={() => setOpen(false)}
+              >
+                <OrdersIcon />
+                My Orders
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-gold px-1 text-[0.65rem] font-bold text-white">
+                  {orderCount > 99 ? "99+" : orderCount}
+                </span>
+              </Link>
+            ) : null}
             <div className="grid grid-cols-2 gap-2">
               <Link
                 href="/account"
