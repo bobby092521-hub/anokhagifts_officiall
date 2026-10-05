@@ -2,13 +2,7 @@ import { getPublicSiteSettings } from "@/features/content/queries";
 import { DEFAULT_INSTAGRAM_PROFILE_URL } from "@/lib/instagram/feed";
 
 const FALLBACK_EMAIL = "anokhagifts1@gmail.com";
-const FALLBACK_MOBILE = "+918750416130";
-
-function whatsappHref(mobile: string | undefined): string {
-  const digits = (mobile ?? FALLBACK_MOBILE).replace(/\D/g, "");
-  const withCountry = digits.length === 10 ? `91${digits}` : digits;
-  return withCountry.length >= 10 ? `https://wa.me/${withCountry}` : "/contact";
-}
+const WHATSAPP_URL = "https://wa.me/918750416130";
 
 function IconWhatsApp() {
   return (
@@ -41,7 +35,7 @@ export async function WhatsAppButton() {
   const settings = await getPublicSiteSettings();
   const email = settings.support_email?.trim() || FALLBACK_EMAIL;
   const instagram = settings.social_instagram?.trim() || DEFAULT_INSTAGRAM_PROFILE_URL;
-  const whatsapp = whatsappHref(settings.support_mobile);
+  const whatsapp = WHATSAPP_URL;
 
   const links = [
     {
