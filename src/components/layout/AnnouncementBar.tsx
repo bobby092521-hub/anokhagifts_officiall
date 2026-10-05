@@ -93,7 +93,7 @@ export async function AnnouncementBar() {
   const settings = await getPublicSiteSettings();
   const announcementBits = settings.announcement_text
     ?.split("|")
-    .map((s) => s.trim())
+    .map((s) => s.trim().replace(/personalized with love/gi, "Cash On Delivery"))
     .filter(Boolean);
   const ticker =
     announcementBits && announcementBits.length > 0 ? announcementBits : ANNOUNCEMENTS;
