@@ -6,6 +6,7 @@ import type { AuthSession } from "@/lib/auth/types";
 import { PERMISSIONS } from "@/lib/auth/types";
 import { Button } from "@/components/ui/Button";
 import { AdminNavDrawer } from "@/components/admin/AdminNavDrawer";
+import { AdminMobileNav } from "@/components/admin/AdminMobileNav";
 
 type NavItem = {
   href: string;
@@ -59,7 +60,7 @@ export function AdminShell({
   return (
     <div className="min-h-screen bg-[#F4F6FA] text-charcoal">
       <div className="mx-auto flex min-h-screen max-w-[1400px]">
-        <aside className="hidden w-64 shrink-0 border-r border-soft-border bg-white md:flex md:flex-col md:p-4">
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-soft-border bg-white p-4 md:flex">
           <div className="shrink-0">
             <p className="font-heading text-2xl text-brand-blue">{BRAND.name}</p>
             <p className="mt-1 text-xs uppercase tracking-wider text-muted">
@@ -90,10 +91,17 @@ export function AdminShell({
             </Link>
           </div>
         </aside>
+
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center justify-between gap-3 border-b border-soft-border bg-white px-4 py-3 md:px-6">
-            <p className="font-semibold text-brand-blue">Dashadmin</p>
-            <div className="flex items-center gap-3">
+          <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-soft-border bg-white/95 px-4 py-3 backdrop-blur md:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <AdminMobileNav items={visibleNav} sessionName={session.name} />
+              <div className="min-w-0">
+                <p className="font-semibold text-brand-blue">Dashadmin</p>
+                <p className="truncate text-xs text-muted md:hidden">{session.name}</p>
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-3">
               <p className="hidden text-sm text-muted sm:block">{session.email}</p>
               <form action={logoutAction} className="md:hidden">
                 <input type="hidden" name="next" value="/dashadmin/login" />
@@ -103,7 +111,7 @@ export function AdminShell({
               </form>
             </div>
           </header>
-          <main className="flex-1 p-4 md:p-6">{children}</main>
+          <main className="min-w-0 flex-1 overflow-x-auto p-4 md:p-6">{children}</main>
         </div>
       </div>
     </div>

@@ -19,7 +19,7 @@ export const PRIMARY_NAV: NavItem[] = [
       { label: "Baby", href: "/occasions#baby" },
       { label: "Housewarming", href: "/occasions#housewarming" },
       { label: "Festivals", href: "/occasions#festivals" },
-    ],
+    ],  
   },
   {
     label: "Recipients",
