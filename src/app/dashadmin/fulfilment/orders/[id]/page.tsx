@@ -40,7 +40,12 @@ export default async function FulfilmentOrderDetailPage({
     where: { orderNumber: id },
     include: {
       items: true,
-      shipments: true,
+      shipments: {
+        orderBy: { createdAt: "desc" },
+        include: {
+          trackingEvents: { orderBy: { eventAt: "desc" } },
+        },
+      },
       invoices: { where: { status: "ISSUED" }, take: 1 },
       user: {
         select: {
@@ -142,24 +147,69 @@ export default async function FulfilmentOrderDetailPage({
         </button>
       </form>
 
-      {order.shipments.length ? (
-        <div className="mt-8">
-          <h2 className="font-semibold">Shipments</h2>
-          <ul className="mt-2 text-sm">
+      <div className="mt-8 rounded-brand-md border border-soft-border bg-white p-4">
+        <h2 className="font-semibold text-charcoal">Shipment & Tracking Details</h2>
+        {order.shipments.length ? (
+          <div className="mt-3 space-y-4 text-sm">
             {order.shipments.map((s) => (
-              <li key={s.id}>
-                <Link
-                  href={`/dashadmin/fulfilment/shipments/${s.publicId}`}
-                  className="text-brand-blue"
-                >
-                  {s.publicId}
-                </Link>{" "}
-                · {s.status}
-              </li>
+              <div key={s.id} className="rounded-brand-sm border border-soft-border p-3 bg-surface">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-medium text-brand-blue">
+                    <Link
+                      href={`/dashadmin/fulfilment/shipments/${s.publicId}`}
+                      className="hover:underline font-bold"
+                    >
+                      Shipment: {s.publicId}
+                    </Link>
+                  </p>
+                  <span className="rounded bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">
+                    {s.status.replaceAll("_", " ")}
+                  </span>
+                </div>
+                <p className="mt-2 text-muted">
+                  Courier: <strong className="text-charcoal">{s.courierName ?? "Not assigned"}</strong>
+                  {s.awbNumber ? (
+                    <>
+                      {" "}· AWB / Tracking Code: <strong className="text-charcoal">{s.awbNumber}</strong>
+                    </>
+                  ) : (
+                    " · AWB Pending"
+                  )}
+                </p>
+
+                {s.trackingEvents.length ? (
+                  <div className="mt-3 border-t border-soft-border pt-3">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      Tracking Timeline ({s.trackingEvents.length} updates)
+                    </p>
+                    <ol className="mt-2 space-y-1 text-xs text-muted">
+                      {s.trackingEvents.map((e) => (
+                        <li key={e.id}>
+                          {e.eventAt.toLocaleString("en-IN")} —{" "}
+                          <strong className="text-charcoal font-medium">
+                            {(e.normalizedStatus ?? e.status).replaceAll("_", " ")}
+                          </strong>
+                          {e.location ? ` (${e.location})` : ""}
+                          {e.description ? `: ${e.description}` : ""}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                ) : (
+                  <p className="mt-2 text-xs text-muted">No live tracking scans received yet from courier.</p>
+                )}
+              </div>
             ))}
-          </ul>
-        </div>
-      ) : null}
+          </div>
+        ) : (
+          <div className="mt-2 rounded-brand-sm border border-dashed border-amber-300 bg-amber-50/50 p-3 text-sm text-amber-800">
+            <p className="font-medium">No Shipment Created Yet</p>
+            <p className="mt-1 text-xs text-amber-700">
+              Is order ke liye abhi tak shipment generate nahi hui hai. Upper diye gaye <strong>Create shipment</strong> form me details confirm karke button dabayein to register with Shiprocket and generate tracking.
+            </p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

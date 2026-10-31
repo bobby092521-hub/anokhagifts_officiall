@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
@@ -28,9 +28,59 @@ function isNavItemActive(pathname: string, href: string, allHrefs: string[]) {
   return !betterMatch;
 }
 
-export function AdminNavDrawer({ items }: { items: AdminNavItem[] }) {
+type AdminNavGroup = {
+  title: string;
+  items: AdminNavItem[];
+};
+
+function groupNavItems(items: AdminNavItem[]): AdminNavGroup[] {
+  const buckets: Record<string, AdminNavItem[]> = {
+    Overview: [],
+    Catalogue: [],
+    Personalization: [],
+    Content: [],
+    Commerce: [],
+    System: [],
+  };
+
+  for (const item of items) {
+    if (item.href === "/dashadmin") {
+      buckets.Overview.push(item);
+    } else if (item.href.startsWith("/dashadmin/catalogue")) {
+      buckets.Catalogue.push(item);
+    } else if (item.href.startsWith("/dashadmin/personalization")) {
+      buckets.Personalization.push(item);
+    } else if (item.href.startsWith("/dashadmin/content")) {
+      buckets.Content.push(item);
+    } else if (
+      item.href.startsWith("/dashadmin/orders") ||
+      item.href.startsWith("/dashadmin/production") ||
+      item.href.startsWith("/dashadmin/fulfilment") ||
+      item.href.startsWith("/dashadmin/refunds") ||
+      item.href.startsWith("/dashadmin/payments") ||
+      item.href.startsWith("/dashadmin/notifications")
+    ) {
+      buckets.Commerce.push(item);
+    } else {
+      buckets.System.push(item);
+    }
+  }
+
+  return Object.entries(buckets)
+    .filter(([, groupItems]) => groupItems.length > 0)
+    .map(([title, groupItems]) => ({ title, items: groupItems }));
+}
+
+export function AdminNavDrawer({
+  items,
+  onNavigate,
+}: {
+  items: AdminNavItem[];
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname() || "/dashadmin";
   const [query, setQuery] = useState("");
+  const searchId = useId();
 
   const allHrefs = useMemo(() => items.map((item) => item.href), [items]);
 
@@ -44,12 +94,14 @@ export function AdminNavDrawer({ items }: { items: AdminNavItem[] }) {
     );
   }, [items, query]);
 
+  const groups = useMemo(() => groupNavItems(filtered), [filtered]);
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <label className="sr-only" htmlFor="admin-nav-search">
+      <label className="sr-only" htmlFor={searchId}>
         Search admin menu
       </label>
-      <div className="relative">
+      <div className="relative shrink-0">
         <span
           aria-hidden
           className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted"
@@ -57,7 +109,7 @@ export function AdminNavDrawer({ items }: { items: AdminNavItem[] }) {
           ⌕
         </span>
         <input
-          id="admin-nav-search"
+          id={searchId}
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -68,29 +120,39 @@ export function AdminNavDrawer({ items }: { items: AdminNavItem[] }) {
 
       <nav
         aria-label="Admin"
-        className="mt-4 min-h-0 flex-1 space-y-1 overflow-y-auto pr-1"
+        className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pr-1"
       >
-        {filtered.length === 0 ? (
+        {groups.length === 0 ? (
           <p className="px-3 py-4 text-sm text-muted">No matching sections.</p>
         ) : (
-          filtered.map((item) => {
-            const active = isNavItemActive(pathname, item.href, allHrefs);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "btn-tap block rounded-brand-sm px-3 py-2 text-sm font-medium transition",
-                  active
-                    ? "bg-brand-blue text-white shadow-brand-sm"
-                    : "text-charcoal hover:bg-warm-ivory-deep hover:text-brand-blue",
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })
+          groups.map((group) => (
+            <div key={group.title}>
+              <p className="px-3 pb-1 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">
+                {group.title}
+              </p>
+              <div className="space-y-1">
+                {group.items.map((item) => {
+                  const active = isNavItemActive(pathname, item.href, allHrefs);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={onNavigate}
+                      className={cn(
+                        "btn-tap block rounded-brand-sm px-3 py-2.5 text-sm font-medium transition",
+                        active
+                          ? "bg-brand-blue text-white shadow-brand-sm"
+                          : "text-charcoal hover:bg-warm-ivory-deep hover:text-brand-blue",
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))
         )}
       </nav>
     </div>
