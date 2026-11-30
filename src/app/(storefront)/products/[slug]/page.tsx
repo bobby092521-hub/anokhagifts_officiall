@@ -48,14 +48,27 @@ export default async function ProductPage({ params }: { params: Params }) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const session = await getSession();
-  const isLoggedIn = isCustomerSession(session);
-  const templatesByVariant = product.isPersonalizable
-    ? await getPublishedTemplatesByVariant(
+  let isLoggedIn = false;
+  try {
+    const session = await getSession();
+    isLoggedIn = isCustomerSession(session);
+  } catch {
+    isLoggedIn = false;
+  }
+
+  let templatesByVariant: Awaited<
+    ReturnType<typeof getPublishedTemplatesByVariant>
+  > = {};
+  if (product.isPersonalizable) {
+    try {
+      templatesByVariant = await getPublishedTemplatesByVariant(
         product.id,
         product.variants.map((v) => v.id),
-      )
-    : {};
+      );
+    } catch {
+      templatesByVariant = {};
+    }
+  }
 
   const galleryImages = [...product.media]
     .sort((a, b) => {
