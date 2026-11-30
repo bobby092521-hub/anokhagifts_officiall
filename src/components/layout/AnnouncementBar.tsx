@@ -101,12 +101,22 @@ export async function AnnouncementBar() {
   const socialLinks: Array<{ href: string; label: SocialKey }> = [];
   if (settings.social_instagram?.trim()) {
     socialLinks.push({ href: settings.social_instagram.trim(), label: "Instagram" });
+  } else {
+    socialLinks.push({
+      href: "https://www.instagram.com/anokhagifts/",
+      label: "Instagram",
+    });
   }
   if (settings.social_facebook?.trim()) {
     socialLinks.push({ href: settings.social_facebook.trim(), label: "Facebook" });
   }
   if (settings.social_youtube?.trim()) {
     socialLinks.push({ href: settings.social_youtube.trim(), label: "YouTube" });
+  } else {
+    socialLinks.push({
+      href: "https://www.youtube.com/@AnokhaGifts",
+      label: "YouTube",
+    });
   }
   if (settings.social_pinterest?.trim()) {
     socialLinks.push({ href: settings.social_pinterest.trim(), label: "Pinterest" });

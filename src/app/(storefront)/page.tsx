@@ -13,6 +13,11 @@ import { Testimonials } from "@/components/home/Testimonials";
 import { BlogPreview } from "@/components/home/BlogPreview";
 import { InstagramGallery } from "@/components/home/InstagramGallery";
 import {
+  DEFAULT_YOUTUBE_CHANNEL_URL,
+  DEFAULT_YOUTUBE_HANDLE,
+  YouTubeVideos,
+} from "@/components/home/YouTubeVideos";
+import {
   DEFAULT_INSTAGRAM_PROFILE_URL,
   DEFAULT_INSTAGRAM_USERNAME,
   getInstagramFeed,
@@ -30,6 +35,8 @@ export default async function HomePage() {
   let instagramUsername = DEFAULT_INSTAGRAM_USERNAME;
   let instagramProfileUrl = DEFAULT_INSTAGRAM_PROFILE_URL;
   let instagramItems: Awaited<ReturnType<typeof getInstagramFeed>>["items"] = [];
+  let youtubeChannelUrl = DEFAULT_YOUTUBE_CHANNEL_URL;
+  let youtubeHandle = DEFAULT_YOUTUBE_HANDLE;
 
   try {
     const [catalogueResult, bannersResult, settings] = await Promise.all([
@@ -41,6 +48,11 @@ export default async function HomePage() {
     banners = bannersResult;
     instagramUsername = parseInstagramUsername(settings.social_instagram);
     instagramProfileUrl = profileUrlForUsername(instagramUsername);
+    if (settings.social_youtube?.trim()) {
+      youtubeChannelUrl = settings.social_youtube.trim();
+      const match = youtubeChannelUrl.match(/@([^/?#]+)/);
+      if (match?.[1]) youtubeHandle = match[1];
+    }
   } catch {
     loadError =
       "We could not load the homepage catalogue right now. Please try again shortly.";
@@ -100,6 +112,7 @@ export default async function HomePage() {
         profileUrl={instagramProfileUrl}
         username={instagramUsername}
       />
+      <YouTubeVideos channelUrl={youtubeChannelUrl} handle={youtubeHandle} />
     </>
   );
 }

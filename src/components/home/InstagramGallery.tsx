@@ -2,15 +2,30 @@
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { InstagramFeedItem } from "@/features/content/types";
 
+const INSTAGRAM_REELS = [
+  { id: "Dd2y-nIS2pp", title: "Anokha Gifts Instagram Reel 1" },
+  { id: "Dda5vA8t1q9", title: "Anokha Gifts Instagram Reel 2" },
+  { id: "DgXPqXxBSlr", title: "Anokha Gifts Instagram Reel 3" },
+  { id: "DgWfqNNpmPL", title: "Anokha Gifts Instagram Reel 4" },
+  { id: "Df_fe_xtOGc", title: "Anokha Gifts Instagram Reel 5" },
+  { id: "Df1ueMfhxwr", title: "Anokha Gifts Instagram Reel 6" },
+] as const;
+
+function reelEmbedUrl(reelId: string) {
+  return `https://www.instagram.com/reel/${reelId}/embed`;
+}
+
 export function InstagramGallery({
-  items,
+  items: _unusedFeedItems,
   profileUrl,
   username,
 }: {
+  /** Kept for homepage call-site compatibility; curated Reels are shown instead. */
   items: InstagramFeedItem[];
   profileUrl: string;
   username: string;
 }) {
+  void _unusedFeedItems;
   const handle = username.replace(/^@/, "") || "anokhagifts";
   const href = profileUrl || `https://www.instagram.com/${handle}/`;
 
@@ -24,40 +39,31 @@ export function InstagramGallery({
           id="gallery-heading"
           eyebrow="Community"
           title="Instagram Gallery"
-          description={`Latest from @${handle} — tap any post to open on Instagram.`}
+          description={`Reels from @${handle} — watch personalised gifts and frames without leaving the page.`}
         />
 
-        {items.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
-            {items.slice(0, 6).map((item, index) => (
-              <a
-                key={item.id}
-                href={item.permalink || href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative aspect-square overflow-hidden rounded-2xl border border-soft-border/70 bg-white shadow-sm"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- local /api/media URLs + Instagram CDN fallbacks */}
-                <img
-                  src={item.imageUrl}
-                  alt={
-                    item.caption?.slice(0, 120) ||
-                    `Instagram post ${index + 1} from @${handle}`
-                  }
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
-                  loading={index < 3 ? "eager" : "lazy"}
-                />
-                <span className="pointer-events-none absolute inset-0 bg-brand-blue/0 transition group-hover:bg-brand-blue/10" />
-              </a>
-            ))}
-          </div>
-        ) : (
-          <div className="rounded-brand-lg border border-dashed border-soft-border bg-white/80 px-6 py-12 text-center">
-            <p className="text-sm text-muted">
-              Gallery posts will appear here once Instagram sync completes.
-            </p>
-          </div>
-        )}
+        <div className="-mx-4 flex gap-4 overflow-x-auto px-4 pb-2 snap-x snap-mandatory sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:grid-cols-6">
+          {INSTAGRAM_REELS.map((reel, index) => (
+            <article
+              key={reel.id}
+              className="w-[min(72vw,16.5rem)] shrink-0 snap-start sm:w-auto"
+            >
+              <div className="overflow-hidden rounded-2xl border border-soft-border/70 bg-white shadow-sm">
+                <div className="relative aspect-[9/16] w-full bg-[#fafafa]">
+                  <iframe
+                    src={reelEmbedUrl(reel.id)}
+                    title={reel.title}
+                    className="absolute inset-0 h-full w-full border-0"
+                    loading={index < 2 ? "eager" : "lazy"}
+                    allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
 
         <div className="mt-8 flex justify-center">
           <Link

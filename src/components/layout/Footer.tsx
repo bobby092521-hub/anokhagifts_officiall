@@ -18,12 +18,22 @@ export async function Footer() {
   const social: Array<{ href: string; label: string }> = [];
   if (settings.social_instagram?.trim()) {
     social.push({ href: settings.social_instagram.trim(), label: "Instagram" });
+  } else {
+    social.push({
+      href: "https://www.instagram.com/anokhagifts/",
+      label: "Instagram",
+    });
   }
   if (settings.social_facebook?.trim()) {
     social.push({ href: settings.social_facebook.trim(), label: "Facebook" });
   }
   if (settings.social_youtube?.trim()) {
     social.push({ href: settings.social_youtube.trim(), label: "YouTube" });
+  } else {
+    social.push({
+      href: "https://www.youtube.com/@AnokhaGifts",
+      label: "YouTube",
+    });
   }
   if (settings.social_pinterest?.trim()) {
     social.push({ href: settings.social_pinterest.trim(), label: "Pinterest" });
