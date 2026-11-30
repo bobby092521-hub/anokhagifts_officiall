@@ -6,6 +6,11 @@ import {
   buildPaginationMeta,
   DEFAULT_PAGE_SIZE,
 } from "@/lib/pagination";
+import {
+  preferStaticCatalogue,
+  staticBanners,
+  staticSettings,
+} from "@/lib/catalogue/static-store";
 
 export type ContentPageData = {
   id: string;
@@ -43,23 +48,29 @@ function publishedPageWhere(slug?: string) {
 export async function getPublishedPageBySlug(
   slug: string,
 ): Promise<ContentPageData | null> {
-  const page = await prisma.page.findFirst({
-    where: publishedPageWhere(slug),
-  });
-  if (!page) return null;
-  return {
-    id: page.id,
-    title: page.title,
-    slug: page.slug,
-    content: page.content,
-    seoTitle: page.seoTitle,
-    seoDescription: page.seoDescription,
-    publishedAt: page.publishedAt,
-    updatedAt: page.updatedAt,
-  };
+  if (preferStaticCatalogue()) return null;
+  try {
+    const page = await prisma.page.findFirst({
+      where: publishedPageWhere(slug),
+    });
+    if (!page) return null;
+    return {
+      id: page.id,
+      title: page.title,
+      slug: page.slug,
+      content: page.content,
+      seoTitle: page.seoTitle,
+      seoDescription: page.seoDescription,
+      publishedAt: page.publishedAt,
+      updatedAt: page.updatedAt,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function getActiveBanners(limit = 5): Promise<BannerData[]> {
+  if (preferStaticCatalogue()) return staticBanners(limit);
   const now = new Date();
   const rows = await prisma.banner.findMany({
     where: {
@@ -83,6 +94,7 @@ export async function getActiveBanners(limit = 5): Promise<BannerData[]> {
 }
 
 export async function getPublicSiteSettings(): Promise<Record<string, string>> {
+  if (preferStaticCatalogue()) return staticSettings();
   try {
     const rows = await prisma.siteSetting.findMany({
       where: { isPublic: true },
@@ -100,40 +112,59 @@ export async function getPublishedBlogPosts(opts: {
 } = {}) {
   const page = opts.page ?? 1;
   const pageSize = opts.pageSize ?? DEFAULT_PAGE_SIZE;
-  const where = {
-    status: "PUBLISHED" as const,
-    publishedAt: { not: null, lte: new Date() },
-  };
-  const [total, rows] = await Promise.all([
-    prisma.blogPost.count({ where }),
-    prisma.blogPost.findMany({
-      where,
-      include: {
-        author: { select: { firstName: true, lastName: true } },
-      },
-      orderBy: { publishedAt: "desc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    }),
-  ]);
-  const meta = buildPaginationMeta(total, page, pageSize);
-  return {
-    items: rows.map(
-      (post): BlogCardData => ({
-        id: post.id,
-        title: post.title,
-        slug: post.slug,
-        href: `/blog/${post.slug}`,
-        excerpt: post.excerpt,
-        featuredImage: post.featuredImage?.trim() || "",
-        publishedAt: post.publishedAt,
-        authorName: post.author
-          ? `${post.author.firstName} ${post.author.lastName}`.trim()
-          : "Anokha Gift",
+  if (preferStaticCatalogue()) {
+    return {
+      items: [] as BlogCardData[],
+      total: 0,
+      page: 1,
+      pageSize,
+      totalPages: 1,
+    };
+  }
+  try {
+    const where = {
+      status: "PUBLISHED" as const,
+      publishedAt: { not: null, lte: new Date() },
+    };
+    const [total, rows] = await Promise.all([
+      prisma.blogPost.count({ where }),
+      prisma.blogPost.findMany({
+        where,
+        include: {
+          author: { select: { firstName: true, lastName: true } },
+        },
+        orderBy: { publishedAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
       }),
-    ),
-    ...meta,
-  };
+    ]);
+    const meta = buildPaginationMeta(total, page, pageSize);
+    return {
+      items: rows.map(
+        (post): BlogCardData => ({
+          id: post.id,
+          title: post.title,
+          slug: post.slug,
+          href: `/blog/${post.slug}`,
+          excerpt: post.excerpt,
+          featuredImage: post.featuredImage?.trim() || "",
+          publishedAt: post.publishedAt,
+          authorName: post.author
+            ? `${post.author.firstName} ${post.author.lastName}`.trim()
+            : "Anokha Gift",
+        }),
+      ),
+      ...meta,
+    };
+  } catch {
+    return {
+      items: [] as BlogCardData[],
+      total: 0,
+      page: 1,
+      pageSize,
+      totalPages: 1,
+    };
+  }
 }
 
 export async function getBlogPostBySlug(slug: string) {

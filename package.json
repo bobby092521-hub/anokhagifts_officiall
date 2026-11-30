@@ -22,6 +22,7 @@
     "db:bootstrap:production": "tsx prisma/bootstrap-production.ts",
     "db:promote:catalogue": "tsx prisma/promote-production-catalogue.ts",
     "db:seed": "prisma db seed",
+    "catalogue:export": "tsx scripts/export-catalogue-json.ts",
     "db:status": "prisma migrate status",
     "cart:cleanup": "tsx scripts/cart-cleanup.ts",
     "cart:cleanup:dry-run": "tsx scripts/cart-cleanup.ts --dry-run",

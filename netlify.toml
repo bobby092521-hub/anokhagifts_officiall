@@ -1,0 +1,16 @@
+[build]
+  # Webpack avoids Turbopack rewriting @prisma/client into a hashed external
+  # module name that Netlify Functions cannot resolve at runtime.
+  command = "npx prisma generate && npx next build --webpack"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NODE_ENV = "production"
+  CATALOGUE_SOURCE = "static"
+
+[functions]
+  included_files = [
+    "node_modules/.prisma/**",
+    "node_modules/@prisma/client/**",
+    "data/catalogue.json",
+  ]

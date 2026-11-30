@@ -14,6 +14,23 @@ import type {
   ProductDetailData,
   ProductListResult,
 } from "@/features/catalogue/types";
+import {
+  preferStaticCatalogue,
+  staticCategoryIdsForSlug,
+  staticCategorySlugs,
+  staticCollectionSlugs,
+  staticFeaturedCategories,
+  staticGetCategoryBySlug,
+  staticGetCollectionBySlug,
+  staticGetOccasionBySlug,
+  staticGetProductBySlug,
+  staticGetRecipientBySlug,
+  staticListProducts,
+  staticListingFilterOptions,
+  staticOccasions,
+  staticProductSlugs,
+  staticRecipients,
+} from "@/lib/catalogue/static-store";
 
 const productCardInclude = {
   media: {
@@ -77,7 +94,20 @@ function orderByForSort(
 async function listProducts(
   where: Prisma.ProductWhereInput,
   opts: { page: number; pageSize: number; sort: ProductSort },
+  staticFilter?: (product: {
+    categorySlugs: string[];
+    categoryIds: string[];
+    occasionSlugs: string[];
+    recipientSlugs: string[];
+    collectionSlugs: string[];
+    isPersonalizable: boolean;
+    card: ProductCardData;
+    detail: { shortDescription: string | null };
+  }) => boolean,
 ): Promise<ProductListResult> {
+  if (preferStaticCatalogue()) {
+    return staticListProducts(staticFilter ?? (() => true), opts);
+  }
   const whereClause = publishedProductWhere(where);
   const [total, rows] = await Promise.all([
     prisma.product.count({ where: whereClause }),
@@ -100,6 +130,7 @@ async function listProducts(
 }
 
 export async function getFeaturedCategories(limit = 6): Promise<CatalogueTaxonomyItem[]> {
+  if (preferStaticCatalogue()) return staticFeaturedCategories(limit);
   const rows = await prisma.category.findMany({
     where: { status: "ACTIVE", deletedAt: null, parentId: null },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -111,6 +142,7 @@ export async function getFeaturedCategories(limit = 6): Promise<CatalogueTaxonom
 }
 
 export async function getActiveOccasions(limit = 12): Promise<CatalogueTaxonomyItem[]> {
+  if (preferStaticCatalogue()) return staticOccasions(limit);
   const rows = await prisma.occasion.findMany({
     where: { status: "ACTIVE" },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -122,6 +154,7 @@ export async function getActiveOccasions(limit = 12): Promise<CatalogueTaxonomyI
 }
 
 export async function getActiveRecipients(limit = 12): Promise<CatalogueTaxonomyItem[]> {
+  if (preferStaticCatalogue()) return staticRecipients(limit);
   const rows = await prisma.recipient.findMany({
     where: { status: "ACTIVE" },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -142,6 +175,7 @@ export async function getCollectionProducts(
   return listProducts(
     { collections: { some: { collection: { slug: collectionSlug, status: "ACTIVE", deletedAt: null } } } },
     { page, pageSize, sort },
+    (p) => p.collectionSlugs.includes(collectionSlug),
   );
 }
 
@@ -172,6 +206,7 @@ export async function getShopProducts(opts: {
 }
 
 export async function getCategoryBySlug(slug: string) {
+  if (preferStaticCatalogue()) return staticGetCategoryBySlug(slug);
   return prisma.category.findFirst({
     where: { slug, status: "ACTIVE", deletedAt: null },
     include: {
@@ -190,6 +225,16 @@ export async function getCategoryProducts(
   categorySlug: string,
   opts: { page: number; pageSize: number; sort: ProductSort },
 ): Promise<ProductListResult> {
+  if (preferStaticCatalogue()) {
+    const categoryIds = staticCategoryIdsForSlug(categorySlug);
+    return staticListProducts(
+      (p) =>
+        p.categorySlugs.includes(categorySlug) ||
+        p.categoryIds.some((id) => categoryIds.includes(id)),
+      opts,
+    );
+  }
+
   const category = await prisma.category.findFirst({
     where: { slug: categorySlug, status: "ACTIVE", deletedAt: null },
     select: {
@@ -225,12 +270,14 @@ export async function getCategoryProducts(
 }
 
 export async function getCollectionBySlug(slug: string) {
+  if (preferStaticCatalogue()) return staticGetCollectionBySlug(slug);
   return prisma.collection.findFirst({
     where: { slug, status: "ACTIVE", deletedAt: null },
   });
 }
 
 export async function getOccasionBySlug(slug: string) {
+  if (preferStaticCatalogue()) return staticGetOccasionBySlug(slug);
   return prisma.occasion.findFirst({ where: { slug, status: "ACTIVE" } });
 }
 
@@ -269,10 +316,17 @@ export async function getOccasionProducts(
   if (opts.personalizable) {
     where.isPersonalizable = true;
   }
-  return listProducts(where, opts);
+  return listProducts(where, opts, (p) => {
+    if (!p.occasionSlugs.includes(slug)) return false;
+    if (opts.categorySlug && !p.categorySlugs.includes(opts.categorySlug)) return false;
+    if (opts.collectionSlug && !p.collectionSlugs.includes(opts.collectionSlug)) return false;
+    if (opts.personalizable && !p.isPersonalizable) return false;
+    return true;
+  });
 }
 
 export async function getListingFilterOptions() {
+  if (preferStaticCatalogue()) return staticListingFilterOptions();
   const [categories, collections] = await Promise.all([
     prisma.category.findMany({
       where: { status: "ACTIVE", deletedAt: null },
@@ -291,6 +345,7 @@ export async function getListingFilterOptions() {
 }
 
 export async function getRecipientBySlug(slug: string) {
+  if (preferStaticCatalogue()) return staticGetRecipientBySlug(slug);
   return prisma.recipient.findFirst({ where: { slug, status: "ACTIVE" } });
 }
 
@@ -301,6 +356,7 @@ export async function getRecipientProducts(
   return listProducts(
     { recipients: { some: { recipient: { slug, status: "ACTIVE" } } } },
     opts,
+    (p) => p.recipientSlugs.includes(slug),
   );
 }
 
@@ -309,12 +365,13 @@ export async function getPersonalizedProducts(opts: {
   pageSize: number;
   sort: ProductSort;
 }): Promise<ProductListResult> {
-  return listProducts({ isPersonalizable: true }, opts);
+  return listProducts({ isPersonalizable: true }, opts, (p) => p.isPersonalizable);
 }
 
 export async function getProductBySlug(
   slug: string,
 ): Promise<ProductDetailData | null> {
+  if (preferStaticCatalogue()) return staticGetProductBySlug(slug);
   const product = await prisma.product.findFirst({
     where: publishedProductWhere({ slug }),
     include: {
@@ -411,6 +468,7 @@ export async function searchProducts(
       totalPages: 1,
     };
   }
+  const needle = q.toLowerCase();
   return listProducts(
     {
       OR: [
@@ -426,6 +484,17 @@ export async function searchProducts(
       ],
     },
     { ...opts, sort: "featured" },
+    (p) => {
+      const haystack = [
+        p.card.name,
+        p.card.publicCode,
+        p.card.categoryName ?? "",
+        p.detail?.shortDescription ?? "",
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(needle);
+    },
   );
 }
 
@@ -442,6 +511,7 @@ export async function getHomepageCatalogue() {
 }
 
 export async function getPublishedProductSlugs(): Promise<string[]> {
+  if (preferStaticCatalogue()) return staticProductSlugs();
   const rows = await prisma.product.findMany({
     where: publishedProductWhere(),
     select: { slug: true },
@@ -451,6 +521,7 @@ export async function getPublishedProductSlugs(): Promise<string[]> {
 }
 
 export async function getPublishedCategorySlugs(): Promise<string[]> {
+  if (preferStaticCatalogue()) return staticCategorySlugs();
   const rows = await prisma.category.findMany({
     where: { status: "ACTIVE", deletedAt: null },
     select: { slug: true },
@@ -459,6 +530,7 @@ export async function getPublishedCategorySlugs(): Promise<string[]> {
 }
 
 export async function getPublishedCollectionSlugs(): Promise<string[]> {
+  if (preferStaticCatalogue()) return staticCollectionSlugs();
   const rows = await prisma.collection.findMany({
     where: { status: "ACTIVE", deletedAt: null },
     select: { slug: true },

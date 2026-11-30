@@ -43,7 +43,7 @@ export async function GET(
   }
 
   const rel = invoice.storageKey.replace(/^\.\/?/, "");
-  const fullPath = path.join(process.cwd(), rel);
+  const fullPath = path.join(/* turbopackIgnore: true */ process.cwd(), rel);
   try {
     const data = await fs.readFile(fullPath);
     return new NextResponse(data, {

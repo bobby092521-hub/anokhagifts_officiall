@@ -3,11 +3,22 @@ import type { NextConfig } from "next";
 const isProd = process.env.NODE_ENV === "production";
 
 const nextConfig: NextConfig = {
+  // Keep Prisma outside the Turbopack/webpack server bundle so Netlify can
+  // resolve the real package + query engines at runtime.
+  serverExternalPackages: ["@prisma/client", "prisma"],
   // Customer photo uploads (up to 5MB each) go through Server Actions.
   experimental: {
     serverActions: {
       bodySizeLimit: "6mb",
     },
+  },
+  // Ensure Prisma query engines ship with Netlify/serverless bundles.
+  outputFileTracingIncludes: {
+    "/**": [
+      "./node_modules/.prisma/client/**",
+      "./node_modules/@prisma/client/**",
+      "./data/catalogue.json",
+    ],
   },
   images: {
     dangerouslyAllowSVG: true,

@@ -51,7 +51,12 @@ function looksLikeHtml(value: string): boolean {
 }
 
 export async function cmsPageMetadata(slug: string, path: string): Promise<Metadata> {
-  const page = await getPublishedPageBySlug(slug);
+  let page = null;
+  try {
+    page = await getPublishedPageBySlug(slug);
+  } catch {
+    page = null;
+  }
   const fallback = FALLBACK_COPY[slug];
   const title = page?.seoTitle ?? page?.title ?? fallback?.title ?? slug;
   const description =
@@ -70,7 +75,12 @@ export async function PublishedCmsPage({
   slug: string;
   showContactNotice?: boolean;
 }) {
-  const page = await getPublishedPageBySlug(slug);
+  let page = null;
+  try {
+    page = await getPublishedPageBySlug(slug);
+  } catch {
+    page = null;
+  }
   const fallback = FALLBACK_COPY[slug];
   const title = page?.title ?? fallback?.title ?? slug;
   const body =

@@ -1,9 +1,15 @@
-﻿import { cmsPageMetadata, PublishedCmsPage } from "@/components/content/PublishedCmsPage";
+﻿import { FaqPageContent } from "@/components/content/FaqPageContent";
+import { buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
-  return cmsPageMetadata("faq", "/faq");
+  return buildPageMetadata({
+    title: "FAQ",
+    description:
+      "Answers about Anokha Gifts personalization, COD, shipping, WhatsApp orders, bulk gifting, and replacements.",
+    path: "/faq",
+  });
 }
 
-export default async function FaqPage() {
-  return <PublishedCmsPage slug="faq" />;
+export default function FaqPage() {
+  return <FaqPageContent />;
 }

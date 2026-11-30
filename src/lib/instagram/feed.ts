@@ -92,11 +92,15 @@ function parseCachedFeed(raw: string | null | undefined): InstagramFeed | null {
 }
 
 async function readFeedCache(): Promise<InstagramFeed | null> {
-  const row = await prisma.siteSetting.findUnique({
-    where: { key: INSTAGRAM_FEED_CACHE_KEY },
-    select: { value: true },
-  });
-  return parseCachedFeed(row?.value);
+  try {
+    const row = await prisma.siteSetting.findUnique({
+      where: { key: INSTAGRAM_FEED_CACHE_KEY },
+      select: { value: true },
+    });
+    return parseCachedFeed(row?.value);
+  } catch {
+    return null;
+  }
 }
 
 async function writeFeedCache(feed: InstagramFeed): Promise<void> {
@@ -106,24 +110,28 @@ async function writeFeedCache(feed: InstagramFeed): Promise<void> {
     updatedAt: feed.updatedAt,
     items: feed.items,
   });
-  await prisma.siteSetting.upsert({
-    where: { key: INSTAGRAM_FEED_CACHE_KEY },
-    create: {
-      key: INSTAGRAM_FEED_CACHE_KEY,
-      value,
-      valueType: "JSON",
-      groupName: "social",
-      isPublic: false,
-      description: "Cached Instagram gallery posts for the homepage.",
-    },
-    update: {
-      value,
-      valueType: "JSON",
-      groupName: "social",
-      isPublic: false,
-      description: "Cached Instagram gallery posts for the homepage.",
-    },
-  });
+  try {
+    await prisma.siteSetting.upsert({
+      where: { key: INSTAGRAM_FEED_CACHE_KEY },
+      create: {
+        key: INSTAGRAM_FEED_CACHE_KEY,
+        value,
+        valueType: "JSON",
+        groupName: "social",
+        isPublic: false,
+        description: "Cached Instagram gallery posts for the homepage.",
+      },
+      update: {
+        value,
+        valueType: "JSON",
+        groupName: "social",
+        isPublic: false,
+        description: "Cached Instagram gallery posts for the homepage.",
+      },
+    });
+  } catch {
+    // Ignore cache writes when the database is unavailable (e.g. Netlify static mode).
+  }
 }
 
 async function downloadToLocalMedia(

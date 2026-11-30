@@ -32,18 +32,28 @@ export default async function HomePage() {
   let instagramItems: Awaited<ReturnType<typeof getInstagramFeed>>["items"] = [];
 
   try {
-    const [catalogueResult, bannersResult, settings, blogResult] = await Promise.all([
+    const [catalogueResult, bannersResult, settings] = await Promise.all([
       getHomepageCatalogue(),
       getActiveBanners(5),
       getPublicSiteSettings(),
-      getPublishedBlogPosts({ page: 1, pageSize: 4 }),
     ]);
     catalogue = catalogueResult;
     banners = bannersResult;
-    blogPreview = blogResult.items;
     instagramUsername = parseInstagramUsername(settings.social_instagram);
     instagramProfileUrl = profileUrlForUsername(instagramUsername);
+  } catch {
+    loadError =
+      "We could not load the homepage catalogue right now. Please try again shortly.";
+  }
 
+  try {
+    const blogResult = await getPublishedBlogPosts({ page: 1, pageSize: 4 });
+    blogPreview = blogResult.items;
+  } catch {
+    blogPreview = [];
+  }
+
+  try {
     const feed = await getInstagramFeed({
       username: instagramUsername,
       limit: 6,
@@ -53,8 +63,7 @@ export default async function HomePage() {
     instagramProfileUrl = feed.profileUrl || instagramProfileUrl;
     instagramUsername = feed.username || instagramUsername;
   } catch {
-    loadError =
-      "We could not load the homepage catalogue right now. Please try again shortly.";
+    instagramItems = [];
   }
 
   const heroBanners = banners.slice(0, 2);

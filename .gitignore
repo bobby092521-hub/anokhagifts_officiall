@@ -69,3 +69,6 @@ Thumbs.db
 
 # one-off remote helper scripts with secrets risk (keep deploy scripts; ignore temp)
 scripts/_tmp_*
+
+# Local Netlify folder
+.netlify
