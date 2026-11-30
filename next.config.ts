@@ -34,6 +34,24 @@ const nextConfig: NextConfig = {
         key: "Permissions-Policy",
         value: "camera=(), microphone=(), geolocation=(), payment=()",
       },
+      // Block Netlify Free-plan badge injector (/.netlify/scripts/hud) while
+      // still allowing Next.js chunks and required embeds.
+      {
+        key: "Content-Security-Policy",
+        value: [
+          "default-src 'self'",
+          "base-uri 'self'",
+          "object-src 'none'",
+          "script-src 'unsafe-inline' 'unsafe-eval' https://anokhagifts.netlify.app/_next/",
+          "style-src 'self' 'unsafe-inline'",
+          "img-src 'self' data: blob: https:",
+          "font-src 'self' data: https:",
+          "connect-src 'self' https:",
+          "media-src 'self' https: blob:",
+          "frame-src 'self' https://www.youtube.com https://youtube.com https://www.instagram.com https://instagram.com",
+          "form-action 'self'",
+        ].join("; "),
+      },
     ];
     if (isProd) {
       security.push({

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
+import { HideNetlifyBadge } from "@/components/layout/HideNetlifyBadge";
 import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
@@ -99,6 +100,7 @@ export default function RootLayout({
             __html: JSON.stringify([organizationSchema, websiteSchema]),
           }}
         />
+        <HideNetlifyBadge />
         {children}
       </body>
     </html>
