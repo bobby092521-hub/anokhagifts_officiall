@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import type { BannerData } from "@/features/content/queries";
+import type { BannerData } from "@/features/content/types";
 import { SafeImage } from "@/components/catalogue/SafeImage";
 
 /**

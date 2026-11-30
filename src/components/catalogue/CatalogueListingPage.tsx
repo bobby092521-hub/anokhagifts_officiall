@@ -14,6 +14,7 @@ import {
 import type { ProductListResult } from "@/features/catalogue/types";
 import type { ProductSort } from "@/lib/pagination";
 import type { Crumb } from "@/components/layout/Breadcrumbs";
+import Link from "next/link";
 
 export function CatalogueListingPage({
   title,
@@ -28,6 +29,7 @@ export function CatalogueListingPage({
   showSort = true,
   filterOptions,
   filterValues,
+  subcategories,
 }: {
   title: string;
   description?: string;
@@ -44,6 +46,7 @@ export function CatalogueListingPage({
     collections: ListingFilterOption[];
   };
   filterValues?: ListingFilterValues;
+  subcategories?: Array<{ label: string; href: string }>;
 }) {
   const mergedQuery = {
     ...extraQuery,
@@ -65,6 +68,19 @@ export function CatalogueListingPage({
             />
           ) : null}
         </div>
+        {subcategories && subcategories.length > 0 ? (
+          <div className="mt-6 flex flex-wrap gap-2">
+            {subcategories.map((sub) => (
+              <Link
+                key={sub.href}
+                href={sub.href}
+                className="rounded-full border border-brand-navy/15 bg-white px-4 py-2 text-sm font-medium text-brand-navy transition hover:border-brand-blue hover:text-brand-blue"
+              >
+                {sub.label}
+              </Link>
+            ))}
+          </div>
+        ) : null}
         {filterOptions && filterValues ? (
           <CatalogueFilterBar
             basePath={basePath}

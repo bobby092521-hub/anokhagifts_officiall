@@ -35,6 +35,16 @@ const productCardInclude = {
   },
 } satisfies Prisma.ProductInclude;
 
+/** Only catalogue products that have a real (non-placeholder) image. */
+const hasRealProductImage: Prisma.ProductWhereInput = {
+  media: {
+    some: {
+      mediaType: "IMAGE",
+      NOT: [{ url: { contains: "/placeholders/" } }, { url: { endsWith: ".svg" } }],
+    },
+  },
+};
+
 function publishedProductWhere(
   extra: Prisma.ProductWhereInput = {},
 ): Prisma.ProductWhereInput {
@@ -42,7 +52,7 @@ function publishedProductWhere(
     status: "ACTIVE",
     deletedAt: null,
     publishedAt: { not: null, lte: new Date() },
-    ...extra,
+    AND: [hasRealProductImage, extra],
   };
 }
 
@@ -165,6 +175,9 @@ export async function getCategoryBySlug(slug: string) {
   return prisma.category.findFirst({
     where: { slug, status: "ACTIVE", deletedAt: null },
     include: {
+      parent: {
+        select: { id: true, name: true, slug: true },
+      },
       children: {
         where: { status: "ACTIVE", deletedAt: null },
         orderBy: { sortOrder: "asc" },
@@ -177,10 +190,34 @@ export async function getCategoryProducts(
   categorySlug: string,
   opts: { page: number; pageSize: number; sort: ProductSort },
 ): Promise<ProductListResult> {
+  const category = await prisma.category.findFirst({
+    where: { slug: categorySlug, status: "ACTIVE", deletedAt: null },
+    select: {
+      id: true,
+      children: {
+        where: { status: "ACTIVE", deletedAt: null },
+        select: { id: true },
+      },
+    },
+  });
+
+  const categoryIds = category
+    ? [category.id, ...category.children.map((child) => child.id)]
+    : [];
+
   return listProducts(
     {
       categories: {
-        some: { category: { slug: categorySlug, status: "ACTIVE", deletedAt: null } },
+        some: {
+          category: {
+            OR: [
+              { slug: categorySlug, status: "ACTIVE", deletedAt: null },
+              ...(categoryIds.length
+                ? [{ id: { in: categoryIds }, status: "ACTIVE" as const, deletedAt: null }]
+                : []),
+            ],
+          },
+        },
       },
     },
     opts,

@@ -8,13 +8,8 @@ export const DEFAULT_INSTAGRAM_USERNAME = "anokhagifts";
 export const DEFAULT_INSTAGRAM_PROFILE_URL =
   "https://www.instagram.com/anokhagifts/";
 
-export type InstagramFeedItem = {
-  id: string;
-  permalink: string;
-  imageUrl: string;
-  caption?: string | null;
-  mediaType?: string | null;
-};
+export type { InstagramFeedItem } from "@/features/content/types";
+import type { InstagramFeedItem } from "@/features/content/types";
 
 export type InstagramFeed = {
   username: string;
@@ -348,13 +343,15 @@ export async function syncInstagramFeed(opts: {
 
   if (!raw?.length) {
     const cached = await readFeedCache();
-    return cached ?? emptyFeed(username, profileUrl);
+    if (cached?.items.length) return cached;
+    return feedFromCatalogue({ username, profileUrl, limit });
   }
 
   const items = await localizeItems(raw);
   if (items.length === 0) {
     const cached = await readFeedCache();
-    return cached ?? emptyFeed(username, profileUrl);
+    if (cached?.items.length) return cached;
+    return feedFromCatalogue({ username, profileUrl, limit });
   }
 
   const feed: InstagramFeed = {
@@ -433,5 +430,114 @@ export async function getInstagramFeed(opts: {
     };
   }
 
+  // Instagram Graph/public APIs are often unavailable locally — seed a
+  // catalogue-backed gallery so the homepage still matches the designed layout.
+  const fallback = await feedFromCatalogue({ username, profileUrl, limit });
+  if (fallback.items.length > 0) {
+    await writeFeedCache(fallback);
+    return fallback;
+  }
+
   return emptyFeed(username, profileUrl);
+}
+
+/**
+ * Curated square gallery from live catalogue images when Instagram APIs
+ * cannot be reached. Posts still deep-link to the brand Instagram profile.
+ */
+async function feedFromCatalogue(opts: {
+  username: string;
+  profileUrl: string;
+  limit: number;
+}): Promise<InstagramFeed> {
+  const { username, profileUrl, limit } = opts;
+  const imageWhere = {
+    mediaType: "IMAGE" as const,
+    NOT: [{ url: { contains: "/placeholders/" } }, { url: { endsWith: ".svg" } }],
+  };
+
+  const preferredNames = [
+    "Birthday Photo Frame",
+    "Anniversary Photo Frame",
+    "Wedding Photo Frame",
+    "Baby Photo Frame",
+    "Chit-Chat Book",
+    "Customized Magic Photo Mug",
+    "LED Photo Frame",
+    "Gift Hamper",
+  ];
+
+  const products: Array<{
+    id: string;
+    name: string;
+    media: Array<{ url: string }>;
+  }> = [];
+
+  for (const name of preferredNames) {
+    if (products.length >= limit) break;
+    const product = await prisma.product.findFirst({
+      where: {
+        status: "ACTIVE",
+        deletedAt: null,
+        publishedAt: { not: null, lte: new Date() },
+        name,
+        media: { some: imageWhere },
+        id: { notIn: products.map((p) => p.id) },
+      },
+      include: {
+        media: {
+          where: imageWhere,
+          orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+          take: 1,
+        },
+      },
+      orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
+    });
+    if (product) products.push(product);
+  }
+
+  if (products.length < limit) {
+    const more = await prisma.product.findMany({
+      where: {
+        status: "ACTIVE",
+        deletedAt: null,
+        publishedAt: { not: null, lte: new Date() },
+        media: { some: imageWhere },
+        id: { notIn: products.map((p) => p.id) },
+      },
+      include: {
+        media: {
+          where: imageWhere,
+          orderBy: [{ isPrimary: "desc" }, { sortOrder: "asc" }],
+          take: 1,
+        },
+      },
+      orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
+      take: limit - products.length,
+    });
+    products.push(...more);
+  }
+
+  const items: InstagramFeedItem[] = products
+    .map((product): InstagramFeedItem | null => {
+      const imageUrl = product.media[0]?.url;
+      if (!imageUrl) return null;
+      return {
+        id: `catalogue-${product.id}`,
+        permalink: profileUrl,
+        imageUrl,
+        caption: product.name,
+        mediaType: "IMAGE",
+      };
+    })
+    .filter((row): row is InstagramFeedItem => row !== null)
+    .slice(0, limit);
+
+  return {
+    username,
+    profileUrl,
+    updatedAt: new Date().toISOString(),
+    items,
+    source: items.length ? "cache" : "empty",
+  };
 }

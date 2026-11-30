@@ -66,6 +66,20 @@ export default async function CategoryPage({
     sort,
   });
 
+  const breadcrumbs = [
+    { label: "Home", href: "/" },
+    { label: "Shop", href: "/shop" },
+    ...(category.parent
+      ? [
+          {
+            label: category.parent.name,
+            href: `/category/${category.parent.slug}`,
+          },
+        ]
+      : []),
+    { label: category.name },
+  ];
+
   return (
     <CatalogueListingPage
       title={category.name}
@@ -73,11 +87,11 @@ export default async function CategoryPage({
       products={products}
       basePath={`/category/${category.slug}`}
       sort={sort}
-      breadcrumbs={[
-        { label: "Home", href: "/" },
-        { label: "Shop", href: "/shop" },
-        { label: category.name },
-      ]}
+      breadcrumbs={breadcrumbs}
+      subcategories={category.children.map((child) => ({
+        label: child.name,
+        href: `/category/${child.slug}`,
+      }))}
     />
   );
 }

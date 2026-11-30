@@ -6,23 +6,23 @@ import { PRIMARY_NAV, type NavItem } from "@/lib/navigation";
 import { BrandLogo } from "@/components/layout/BrandLogo";
 import { cn } from "@/lib/utils";
 
+const desktopLinkClass =
+  "btn-tap inline-flex items-center whitespace-nowrap rounded-full px-2 py-2 text-xs font-medium text-charcoal transition hover:bg-warm-ivory-deep hover:text-brand-blue xl:px-2.5 xl:text-[0.8125rem] 2xl:px-3 2xl:text-sm";
+
 function DesktopDropdown({ item }: { item: NavItem }) {
   if (!item.children?.length) {
     return (
-      <Link
-        href={item.href}
-        className="btn-tap inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-2 text-[0.8125rem] font-medium text-charcoal transition hover:bg-warm-ivory-deep hover:text-brand-blue 2xl:px-3 2xl:text-sm"
-      >
+      <Link href={item.href} className={desktopLinkClass}>
         {item.label}
       </Link>
     );
   }
 
   return (
-    <div className="group relative">
+    <div className="group relative shrink-0">
       <Link
         href={item.href}
-        className="btn-tap inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-[0.8125rem] font-medium text-charcoal transition hover:bg-warm-ivory-deep hover:text-brand-blue 2xl:px-3 2xl:text-sm"
+        className={cn(desktopLinkClass, "gap-1")}
         aria-haspopup="true"
       >
         {item.label}
@@ -30,12 +30,12 @@ function DesktopDropdown({ item }: { item: NavItem }) {
           ▾
         </span>
       </Link>
-      <div className="invisible absolute left-0 top-full z-50 min-w-52 translate-y-2 rounded-brand-md border border-soft-border bg-white p-2 opacity-0 shadow-brand-md transition group-focus-within:visible group-focus-within:translate-y-1 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-1 group-hover:opacity-100">
+      <div className="invisible absolute left-0 top-full z-50 max-h-[70vh] min-w-56 translate-y-2 overflow-y-auto rounded-brand-md border border-soft-border bg-white p-2 opacity-0 shadow-brand-md transition group-focus-within:visible group-focus-within:translate-y-1 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-1 group-hover:opacity-100">
         {item.children.map((child) => (
           <Link
             key={child.href}
             href={child.href}
-            className="block rounded-brand-sm px-3 py-2.5 text-sm text-charcoal hover:bg-warm-ivory-deep hover:text-brand-blue"
+            className="block whitespace-normal rounded-brand-sm px-3 py-2.5 text-sm text-charcoal hover:bg-warm-ivory-deep hover:text-brand-blue"
           >
             {child.label}
           </Link>
@@ -204,8 +204,8 @@ export function Header({
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-soft-border bg-warm-ivory/95 backdrop-blur">
-        <div className="container-brand flex min-h-[var(--header-height)] items-center gap-3 py-2 xl:gap-4">
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="container-brand flex min-h-[var(--header-height)] items-center gap-2 py-2 lg:gap-3 xl:gap-4">
+          <div className="relative z-20 flex shrink-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
               className="btn-tap inline-flex w-11 shrink-0 items-center justify-center rounded-full border border-soft-border bg-white text-lg text-charcoal lg:hidden"
@@ -221,20 +221,22 @@ export function Header({
 
           <nav
             aria-label="Primary"
-            className="hidden min-w-0 flex-1 items-center justify-end gap-0.5 lg:flex 2xl:gap-1"
+            className="relative z-10 hidden min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] lg:flex xl:justify-end xl:gap-1 [&::-webkit-scrollbar]:hidden"
           >
             {PRIMARY_NAV.map((item) => (
               <DesktopDropdown key={item.href} item={item} />
             ))}
           </nav>
 
-          <UtilityLinks
-            cartCount={cartCount}
-            wishlistCount={wishlistCount}
-            orderCount={orderCount}
-          />
+          <div className="relative z-20 shrink-0">
+            <UtilityLinks
+              cartCount={cartCount}
+              wishlistCount={wishlistCount}
+              orderCount={orderCount}
+            />
+          </div>
 
-          <div className="ml-auto lg:hidden">
+          <div className="relative z-20 ml-auto shrink-0 lg:hidden">
             <MobileUtilityLinks
               cartCount={cartCount}
               wishlistCount={wishlistCount}

@@ -14,6 +14,10 @@ import { BRAND } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
+function looksLikeHtml(value: string): boolean {
+  return /<[a-z][\s\S]*>/i.test(value);
+}
+
 type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }) {
@@ -112,9 +116,16 @@ export default async function ProductPage({ params }: { params: Params }) {
         {product.description ? (
           <div className="mt-16 max-w-3xl">
             <h2 className="font-heading text-section text-charcoal">About this gift</h2>
-            <p className="mt-4 whitespace-pre-wrap text-base leading-relaxed text-charcoal">
-              {product.description}
-            </p>
+            {looksLikeHtml(product.description) ? (
+              <div
+                className="cms-content mt-4 text-base leading-relaxed text-charcoal"
+                dangerouslySetInnerHTML={{ __html: product.description }}
+              />
+            ) : (
+              <p className="mt-4 whitespace-pre-wrap text-base leading-relaxed text-charcoal">
+                {product.description}
+              </p>
+            )}
           </div>
         ) : null}
 

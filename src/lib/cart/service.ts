@@ -138,8 +138,11 @@ export async function addToCart(input: AddToCartInput): Promise<CartActionResult
     const { identity, cartId } = await getOrCreateActiveCart();
 
     if (product.isPersonalizable) {
-      const photosOk = await assertCustomerPhotosOwned(customerPhotos, identity);
-      if (!photosOk.ok) return photosOk;
+      // Photos are shared on WhatsApp; site upload is optional.
+      if (customerPhotos.length > 0) {
+        const photosOk = await assertCustomerPhotosOwned(customerPhotos, identity);
+        if (!photosOk.ok) return photosOk;
+      }
 
       if (publishedTemplate) {
         if (templateId && templateId !== publishedTemplate.id) {

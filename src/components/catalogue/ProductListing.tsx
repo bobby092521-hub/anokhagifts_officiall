@@ -17,6 +17,14 @@ function buildHref(
   return `${basePath}?${params.toString()}`;
 }
 
+function hasValidProductImage(product: ProductCardData) {
+  const url = product.imageUrl?.trim() ?? "";
+  if (!url) return false;
+  if (url.includes("/placeholders/")) return false;
+  if (url.endsWith(".svg")) return false;
+  return true;
+}
+
 export function ProductGrid({
   products,
   emptyTitle = "No products found",
@@ -26,12 +34,13 @@ export function ProductGrid({
   emptyTitle?: string;
   emptyDescription?: string;
 }) {
-  if (!products.length) {
+  const visible = products.filter(hasValidProductImage);
+  if (!visible.length) {
     return <EmptyState title={emptyTitle} description={emptyDescription} actionHref="/shop" actionLabel="Browse shop" />;
   }
   return (
     <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-      {products.map((product) => (
+      {visible.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}
     </div>

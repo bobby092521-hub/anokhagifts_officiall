@@ -57,8 +57,8 @@ export default async function HomePage() {
       "We could not load the homepage catalogue right now. Please try again shortly.";
   }
 
-  const heroBanner = banners[0] ?? null;
-  const featuredBanner = banners[1] ?? null;
+  const heroBanners = banners.slice(0, 2);
+  const featuredBanner = banners[2] ?? null;
 
   return (
     <>
@@ -69,7 +69,7 @@ export default async function HomePage() {
           </Alert>
         </div>
       ) : null}
-      <HeroSection banner={heroBanner} />
+      <HeroSection banners={heroBanners} />
       {catalogue ? (
         <>
           <ShopByCategory categories={catalogue.categories} />

@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Your cart",
-  description: "Review gifts in your Anokha Gift cart before checkout.",
+  description: "Review gifts in your Anokha Gift cart, then order on WhatsApp.",
   path: "/cart",
   noIndex: true,
 });

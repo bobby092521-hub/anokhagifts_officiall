@@ -29,16 +29,8 @@ export type BlogCardData = {
   authorName: string | null;
 };
 
-export type BannerData = {
-  id: string;
-  title: string;
-  subtitle: string | null;
-  desktopImageUrl: string | null;
-  mobileImageUrl: string | null;
-  ctaLabel: string | null;
-  ctaUrl: string | null;
-  sortOrder: number;
-};
+export type { BannerData } from "@/features/content/types";
+import type { BannerData } from "@/features/content/types";
 
 function publishedPageWhere(slug?: string) {
   return {

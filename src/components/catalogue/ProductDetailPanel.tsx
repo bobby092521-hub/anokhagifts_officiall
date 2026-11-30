@@ -1,20 +1,16 @@
 "use client";
 
-/* eslint-disable react-hooks/set-state-in-effect -- sync useActionState upload results into local photo list */
-
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import type { ProductDetailData } from "@/features/catalogue/types";
 import type { StorefrontPersonalizationTemplate } from "@/lib/personalization/template";
-import { MAX_CUSTOMER_PHOTOS } from "@/lib/personalization/limits";
 import { addToCartAction, type CartActionState } from "@/app/actions/cart";
 import { addToWishlistAction, type WishlistActionState } from "@/app/actions/wishlist";
-import {
-  uploadPersonalizationImageAction,
-} from "@/app/actions/personalization";
 import { Button } from "@/components/ui/Button";
 import { Alert } from "@/components/ui/Alert";
 import { SelectField, TextArea, TextField } from "@/components/ui/FormControls";
+import { buildWhatsAppBuyUrl } from "@/lib/whatsapp";
+import { cn } from "@/lib/utils";
 
 type Props = {
   product: ProductDetailData;
@@ -22,27 +18,14 @@ type Props = {
   templatesByVariant: Record<string, StorefrontPersonalizationTemplate | null>;
 };
 
-type UploadedPhoto = {
-  publicId: string;
-  name: string;
-  localUrl?: string;
-};
-
 const cartInitial: CartActionState = {};
 const wishInitial: WishlistActionState = {};
-const persInitial = {};
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
-const ALLOWED_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export function ProductDetailPanel({ product, isLoggedIn, templatesByVariant }: Props) {
   const router = useRouter();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [variantId, setVariantId] = useState(product.variants[0]?.id ?? "");
   const [quantity, setQuantity] = useState(1);
   const [extraFields, setExtraFields] = useState<Record<string, string>>({});
-  const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [uploading, startUpload] = useTransition();
 
   const [cartState, cartAction, cartPending] = useActionState(addToCartAction, cartInitial);
   const [wishState, wishAction, wishPending] = useActionState(addToWishlistAction, wishInitial);
@@ -56,13 +39,30 @@ export function ProductDetailPanel({ product, isLoggedIn, templatesByVariant }: 
   const displayPrice = selectedVariant?.price ?? product.price;
   const displayCompare = selectedVariant?.compareAtPrice ?? product.compareAtPrice;
 
+  const buyNowHref = useMemo(() => {
+    const productUrl = product.slug
+      ? `https://anokhagift.com/products/${product.slug}`
+      : null;
+    return buildWhatsAppBuyUrl({
+      productName: product.name,
+      variantName: selectedVariant?.name ?? null,
+      quantity,
+      priceLabel: displayPrice?.formatted ?? null,
+      productUrl,
+      needsPhotos: product.isPersonalizable,
+    });
+  }, [
+    product.name,
+    product.slug,
+    product.isPersonalizable,
+    selectedVariant?.name,
+    quantity,
+    displayPrice?.formatted,
+  ]);
+
   const personalizationJson = useMemo(
-    () =>
-      JSON.stringify({
-        ...extraFields,
-        customerPhotos: photos.map((photo) => photo.publicId),
-      }),
-    [extraFields, photos],
+    () => JSON.stringify({ ...extraFields }),
+    [extraFields],
   );
 
   useEffect(() => {
@@ -75,71 +75,7 @@ export function ProductDetailPanel({ product, isLoggedIn, templatesByVariant }: 
     setExtraFields((prev) => ({ ...prev, [code]: value }));
   };
 
-  const uploadFiles = (fileList: FileList | null) => {
-    if (!fileList?.length) return;
-
-    const remaining = MAX_CUSTOMER_PHOTOS - photos.length;
-    if (remaining <= 0) {
-      setUploadError(`You can upload at most ${MAX_CUSTOMER_PHOTOS} photos.`);
-      return;
-    }
-
-    const selected = Array.from(fileList).slice(0, remaining);
-    const invalid = selected.find(
-      (file) => !ALLOWED_PHOTO_TYPES.has(file.type) || file.size > MAX_PHOTO_BYTES,
-    );
-    if (invalid) {
-      if (!ALLOWED_PHOTO_TYPES.has(invalid.type)) {
-        setUploadError("Only JPEG, PNG, or WebP images are allowed.");
-      } else {
-        setUploadError(`"${invalid.name}" is over 5MB. Please choose a smaller image.`);
-      }
-      return;
-    }
-
-    setUploadError(null);
-    startUpload(async () => {
-      for (const file of selected) {
-        const localUrl = URL.createObjectURL(file);
-        const body = new FormData();
-        body.set("fieldCode", "customerPhotos");
-        body.set("file", file);
-        const result = await uploadPersonalizationImageAction(persInitial, body);
-        if (!result.ok || !result.uploadPublicId) {
-          URL.revokeObjectURL(localUrl);
-          setUploadError(result.error ?? "Upload failed. Please try a smaller image.");
-          break;
-        }
-        setPhotos((prev) => {
-          if (prev.length >= MAX_CUSTOMER_PHOTOS) {
-            URL.revokeObjectURL(localUrl);
-            return prev;
-          }
-          if (prev.some((photo) => photo.publicId === result.uploadPublicId)) {
-            URL.revokeObjectURL(localUrl);
-            return prev;
-          }
-          return [
-            ...prev,
-            { publicId: result.uploadPublicId!, name: file.name, localUrl },
-          ];
-        });
-      }
-    });
-  };
-
-  const removePhoto = (publicId: string) => {
-    setPhotos((prev) => {
-      const target = prev.find((photo) => photo.publicId === publicId);
-      if (target?.localUrl) URL.revokeObjectURL(target.localUrl);
-      return prev.filter((photo) => photo.publicId !== publicId);
-    });
-  };
-
-  const canAddToCart =
-    Boolean(selectedVariant?.id) &&
-    (!product.isPersonalizable || photos.length > 0) &&
-    !cartPending;
+  const canAddToCart = Boolean(selectedVariant?.id) && !cartPending;
 
   const textFields =
     template?.fields.filter((field) => field.fieldType !== "IMAGE") ?? [];
@@ -195,82 +131,13 @@ export function ProductDetailPanel({ product, isLoggedIn, templatesByVariant }: 
       ) : null}
 
       {product.isPersonalizable ? (
-        <div className="space-y-4 rounded-brand-lg border border-soft-border bg-warm-ivory-deep/40 p-4">
+        <div className="space-y-3 rounded-brand-lg border border-soft-border bg-warm-ivory-deep/40 p-4">
           <div>
-            <h2 className="font-heading text-lg text-charcoal">Upload your photos</h2>
+            <h2 className="font-heading text-lg text-charcoal">Personalization</h2>
             <p className="mt-1 text-sm text-muted">
-              Upload a high-resolution photo (JPEG, PNG or WebP · max 5MB each). Up to{" "}
-              {MAX_CUSTOMER_PHOTOS} images.
+              Share your photos on WhatsApp after you order. No upload needed on the website.
             </p>
           </div>
-
-          <div
-            className="rounded-brand-md border-2 border-dashed border-soft-border bg-white px-4 py-8 text-center transition hover:border-brand-gold"
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => {
-              event.preventDefault();
-              uploadFiles(event.dataTransfer.files);
-            }}
-          >
-            <p className="text-sm font-semibold text-charcoal">
-              Drag & drop your files or browse
-            </p>
-            <p className="mt-1 text-xs text-muted">
-              {photos.length}/{MAX_CUSTOMER_PHOTOS} photos uploaded
-            </p>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              className="sr-only"
-              onChange={(event) => {
-                uploadFiles(event.target.files);
-                event.currentTarget.value = "";
-              }}
-            />
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="mt-4"
-              disabled={uploading || photos.length >= MAX_CUSTOMER_PHOTOS}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              {uploading ? "Uploading…" : "Browse files"}
-            </Button>
-          </div>
-
-          {photos.length ? (
-            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
-              {photos.map((photo, index) => (
-                <li
-                  key={photo.publicId}
-                  className="relative overflow-hidden rounded-brand-md border border-soft-border bg-white shadow-sm"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={
-                      photo.localUrl ??
-                      `/api/personalization/uploads/${photo.publicId}`
-                    }
-                    alt={photo.name}
-                    className="aspect-square w-full object-cover"
-                  />
-                  <button
-                    type="button"
-                    className="absolute right-1 top-1 rounded-full bg-charcoal/80 px-2 py-0.5 text-xs font-semibold text-white"
-                    onClick={() => removePhoto(photo.publicId)}
-                  >
-                    ×
-                  </button>
-                  <p className="truncate px-2 py-1 text-[0.65rem] text-muted">
-                    {index + 1}/{photos.length} · {photo.name}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : null}
 
           {textFields.length ? (
             <div className="space-y-3 border-t border-soft-border pt-4">
@@ -322,12 +189,6 @@ export function ProductDetailPanel({ product, isLoggedIn, templatesByVariant }: 
               })}
             </div>
           ) : null}
-
-          {uploadError ? (
-            <Alert title="Upload" variant="error">
-              {uploadError}
-            </Alert>
-          ) : null}
         </div>
       ) : null}
 
@@ -361,7 +222,7 @@ export function ProductDetailPanel({ product, isLoggedIn, templatesByVariant }: 
       ) : null}
       {cartState.ok ? (
         <Alert title="Cart" variant="success">
-          {cartState.message ?? "Added to cart."} Taking you to shipping details…
+          {cartState.message ?? "Added to cart."} Open your cart to order on WhatsApp.
         </Alert>
       ) : null}
       {wishState.error ? (
@@ -376,23 +237,37 @@ export function ProductDetailPanel({ product, isLoggedIn, templatesByVariant }: 
       ) : null}
 
       <div className="space-y-3">
-        <form action={cartAction}>
-          <input type="hidden" name="productId" value={product.id} />
-          <input type="hidden" name="variantId" value={selectedVariant?.id ?? ""} />
-          <input type="hidden" name="quantity" value={String(quantity)} />
-          <input type="hidden" name="goCheckout" value="0" />
-          {template ? <input type="hidden" name="templateId" value={template.id} /> : null}
-          {product.isPersonalizable ? (
-            <input type="hidden" name="personalizationJson" value={personalizationJson} />
-          ) : null}
-          <Button
-            type="submit"
-            disabled={!canAddToCart || uploading}
-            className="w-full uppercase tracking-wide sm:w-auto sm:min-w-[16rem]"
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <form action={cartAction}>
+            <input type="hidden" name="productId" value={product.id} />
+            <input type="hidden" name="variantId" value={selectedVariant?.id ?? ""} />
+            <input type="hidden" name="quantity" value={String(quantity)} />
+            <input type="hidden" name="goCheckout" value="0" />
+            {template ? <input type="hidden" name="templateId" value={template.id} /> : null}
+            {product.isPersonalizable ? (
+              <input type="hidden" name="personalizationJson" value={personalizationJson} />
+            ) : null}
+            <Button
+              type="submit"
+              disabled={!canAddToCart}
+              className="w-full uppercase tracking-wide sm:w-auto sm:min-w-[16rem]"
+            >
+              {cartPending ? "Adding…" : "Add to cart"}
+            </Button>
+          </form>
+          <a
+            href={selectedVariant ? buyNowHref : undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-disabled={!selectedVariant}
+            className={cn(
+              "btn-tap inline-flex w-full items-center justify-center rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[#1EBE57] sm:w-auto sm:min-w-[16rem]",
+              !selectedVariant && "pointer-events-none opacity-50",
+            )}
           >
-            {cartPending ? "Adding…" : "Add to cart"}
-          </Button>
-        </form>
+            Buy Now On WhatsApp
+          </a>
+        </div>
 
         {!selectedVariant ? (
           <p className="text-sm text-red-700">
@@ -400,14 +275,10 @@ export function ProductDetailPanel({ product, isLoggedIn, templatesByVariant }: 
           </p>
         ) : null}
 
-        {product.isPersonalizable && selectedVariant && photos.length === 0 ? (
-          <p className="text-sm text-muted">
-            Upload at least 1 photo (up to {MAX_CUSTOMER_PHOTOS}) to enable Add to cart.
-          </p>
-        ) : null}
-
         <p className="text-xs text-muted">
-          Next: review your cart → enter shipping &amp; billing → pay securely with Razorpay.
+          Tap Buy Now On WhatsApp to order
+          {product.isPersonalizable ? " and share your photos there" : ""}. You can also add to
+          cart first, then order from cart.
         </p>
 
         <form action={wishAction}>

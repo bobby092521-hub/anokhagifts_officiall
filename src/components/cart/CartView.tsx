@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import {
   clearCartAction,
   removeCartItemAction,
@@ -13,6 +13,7 @@ import { SafeImage } from "@/components/catalogue/SafeImage";
 import { Alert } from "@/components/ui/Alert";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { TextArea, TextField } from "@/components/ui/FormControls";
+import { buildWhatsAppCartOrderUrl } from "@/lib/whatsapp";
 
 export type CartViewData = {
   currency: string;
@@ -58,6 +59,20 @@ export function CartView({ cart }: { cart: CartViewData }) {
       ? qtyState.message || giftState.message || removeState.message || clearState.message
       : undefined;
 
+  const whatsappOrderHref = useMemo(
+    () =>
+      buildWhatsAppCartOrderUrl({
+        subtotalLabel: formatInr(cart.subtotal),
+        lines: cart.lines.map((line) => ({
+          name: line.name,
+          variantName: line.variantName,
+          quantity: line.quantity,
+          lineSubtotalLabel: formatInr(line.lineSubtotal),
+        })),
+      }),
+    [cart.lines, cart.subtotal],
+  );
+
   if (cart.lines.length === 0) {
     return (
       <div className="mx-auto flex max-w-lg flex-col items-center px-4 py-16 text-center">
@@ -97,7 +112,9 @@ export function CartView({ cart }: { cart: CartViewData }) {
   return (
     <div>
       <h1 className="font-heading text-hero text-brand-blue">Your cart</h1>
-      <p className="mt-2 text-muted">Review quantities, gift wrap, and personalization before checkout.</p>
+      <p className="mt-2 text-muted">
+        Review your items, then order on WhatsApp. Online checkout is not available.
+      </p>
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_22rem]">
       <div className="space-y-6">
         {cart.priceChanged ? (
@@ -255,13 +272,17 @@ export function CartView({ cart }: { cart: CartViewData }) {
           <span>Subtotal</span>
           <span className="text-brand-blue">{formatInr(cart.subtotal)}</span>
         </div>
-        <p className="mt-2 text-xs text-muted">This is the amount you pay at checkout.</p>
-        <ButtonLink
-          href="/checkout"
-          className="mt-6 w-full whitespace-nowrap px-4 py-3 text-center text-sm leading-none tracking-normal"
+        <p className="mt-2 text-xs text-muted">
+          Tap Order on WhatsApp to send this cart to Anokha Gifts.
+        </p>
+        <a
+          href={whatsappOrderHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-tap mt-6 inline-flex w-full items-center justify-center whitespace-nowrap rounded-full bg-[#25D366] px-4 py-3 text-center text-sm font-semibold leading-none tracking-normal text-white transition hover:bg-[#1EBE57]"
         >
-          Enter shipping & billing details
-        </ButtonLink>
+          Order on WhatsApp
+        </a>
         <ButtonLink
           href="/shop"
           variant="outline"
