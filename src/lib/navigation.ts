@@ -78,12 +78,16 @@ export const FOOTER_LINKS = {
     { label: "FAQ", href: "/faq" },
     { label: "Contact Us", href: "/contact" },
     { label: "About Us", href: "/about" },
-    { label: "Shipping", href: "/shipping-policy" },
-    { label: "Returns", href: "/replacement-policy" },
+    { label: "Book an Appointment", href: "/book-an-appointment" },
+    { label: "Shipping Policy", href: "/shipping-policy" },
+    { label: "Return Policy", href: "/replacement-policy" },
   ],
   company: [
     { label: "Privacy Policy", href: "/privacy-policy" },
     { label: "Terms & Conditions", href: "/terms" },
+    { label: "Return Policy", href: "/replacement-policy" },
+    { label: "Shipping Policy", href: "/shipping-policy" },
+    { label: "Book an Appointment", href: "/book-an-appointment" },
   ],
 } as const;
 
