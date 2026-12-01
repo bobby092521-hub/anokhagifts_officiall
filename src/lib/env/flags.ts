@@ -42,6 +42,6 @@ export function getAppUrl(source: NodeJS.ProcessEnv = process.env): string {
   const url =
     source.APP_URL?.trim() ||
     source.NEXT_PUBLIC_APP_URL?.trim() ||
-    "https://anokhagift.com";
+    "https://anokhagifts.netlify.app";
   return url.replace(/\/$/, "");
 }

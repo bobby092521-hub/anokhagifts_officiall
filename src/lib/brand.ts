@@ -1,7 +1,7 @@
 export const BRAND = {
   name: "Anokha Gifts",
   tagline: "Thoughtful Gifts • Happy Moments",
-  siteUrl: "https://anokhagift.com",
+  siteUrl: "https://anokhagifts.netlify.app",
   supportEmail: "anokhagifts1@gmail.com",
   supportMobile: "+918750416130",
   /** Digits only, used for wa.me links. */

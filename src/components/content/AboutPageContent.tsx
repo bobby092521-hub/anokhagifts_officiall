@@ -134,7 +134,7 @@ export async function AboutPageContent() {
               {mobileLabel}
             </a>
           </p>
-          <p className="mt-3 text-sm text-muted">Monday to Saturday, 10:00 AM to 7:00 PM IST</p>
+          <p className="mt-3 text-sm text-muted">Support hours: Monday to Sunday, 24 Hours Available · Gurgaon Phase IV, Gurugram - 122015</p>
         </div>
 
         <h2 className="mt-14 font-heading text-2xl font-bold uppercase tracking-wide text-brand-blue md:text-3xl">

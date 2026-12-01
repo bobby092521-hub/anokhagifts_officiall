@@ -31,7 +31,7 @@ privacy = page(
     section(
         "1. About this policy",
         p(
-            'This Privacy Policy explains how AnokhaGift ("we", "us" or "our"), collects, uses, stores, shares and protects personal data when you visit anokhagift.com, create an account, place an order, upload photographs or other content, contact us, or otherwise use our services. It applies from 19 September 2026.'
+            'This Privacy Policy explains how AnokhaGift ("we", "us" or "our"), collects, uses, stores, shares and protects personal data when you visit anokhagifts.netlify.app, create an account, place an order, upload photographs or other content, contact us, or otherwise use our services. It applies from 19 September 2026.'
         ),
         p(
             "By using the website or providing information to us, you acknowledge this policy. Where consent is required by applicable law, we will request it separately and you may withdraw it as described below."
@@ -137,12 +137,12 @@ privacy = page(
         "12. Contact and grievance redressal",
         contact(
             "Data fiduciary/business: AnokhaGift",
-            "Website: https://anokhagift.com",
+            "Website: https://anokhagifts.netlify.app/",
             "Grievance Officer: Sanjay Kumar",
             f"Email: {SUPPORT}",
             f"Phone: {PHONE}",
-            "Address: Najafgarh, New Delhi - 110043",
-            "Support hours: Monday to Saturday, 10:00 AM to 7:00 PM IST",
+            "Address: Gurgaon Phase IV, Gurugram - 122015",
+            "Support hours: Monday to Sunday, 24 Hours Available",
         ),
     ),
 )
@@ -151,7 +151,7 @@ terms = page(
     section(
         "1. Acceptance and business identity",
         p(
-            "These Terms and Conditions govern anokhagift.com and orders placed with AnokhaGift. They apply from 19 September 2026. By browsing the website, creating an account or placing an order, you agree to these Terms, our Privacy Policy, Shipping Policy and Return, Replacement and Refund Policy."
+            "These Terms and Conditions govern anokhagifts.netlify.app and orders placed with AnokhaGift. They apply from 19 September 2026. By browsing the website, creating an account or placing an order, you agree to these Terms, our Privacy Policy, Shipping Policy and Return, Replacement and Refund Policy."
         ),
         p(
             "You must be legally competent to contract under applicable law. If you act for another person or organisation, you confirm that you have authority to bind them."
@@ -283,10 +283,9 @@ terms = page(
         contact(
             "We may update these Terms prospectively by posting a revised effective date. If any provision is unenforceable, the remaining provisions continue. A failure to enforce a provision is not a waiver.",
             "Business: AnokhaGift",
-            "GSTIN: 07ABCFR6555N1ZM",
             f"Email: {SUPPORT}",
             f"Phone: {PHONE}",
-            "Address: Najafgarh, New Delhi - 110043",
+            "Address: Gurgaon Phase IV, Gurugram - 122015",
         ),
     ),
 )
@@ -367,7 +366,7 @@ returns = page(
             f"Email: {SUPPORT}",
             f"Phone: {PHONE}",
             "Return address: provided only after approval; do not send packages to the registered address without instructions.",
-            "Support hours: Monday to Saturday, 10:00 AM to 7:00 PM IST",
+            "Support hours: Monday to Sunday, 24 Hours Available",
         ),
     ),
 )
@@ -438,7 +437,7 @@ shipping = page(
         contact(
             f"Email: {SUPPORT}",
             f"Phone: {PHONE}",
-            "Support hours: Monday to Saturday, 10:00 AM to 7:00 PM IST",
+            "Support hours: Monday to Sunday, 24 Hours Available",
         ),
     ),
 )
@@ -506,7 +505,7 @@ appointment = page(
         contact(
             f"Email: {SUPPORT}",
             f"Phone or WhatsApp: {PHONE}",
-            "Consultation hours: Monday to Saturday, 10:00 AM to 7:00 PM IST",
+            "Consultation hours: Monday to Sunday, 24 Hours Available",
         ),
     ),
 )

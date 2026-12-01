@@ -41,7 +41,7 @@ export function ProductDetailPanel({ product, isLoggedIn, templatesByVariant }: 
 
   const buyNowHref = useMemo(() => {
     const productUrl = product.slug
-      ? `https://anokhagift.com/products/${product.slug}`
+      ? `https://anokhagifts.netlify.app/products/${product.slug}`
       : null;
     return buildWhatsAppBuyUrl({
       productName: product.name,

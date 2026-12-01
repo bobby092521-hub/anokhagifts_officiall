@@ -75,7 +75,7 @@ export default async function ContactPage() {
             <p className="mt-2 font-heading text-xl text-brand-blue">
               {SUPPORT_PHONE_DISPLAY}
             </p>
-            <p className="mt-1 text-sm text-muted">Mon–Sat business hours</p>
+            <p className="mt-1 text-sm text-muted">Monday to Sunday, 24 Hours Available · Gurgaon Phase IV, 122015</p>
           </a>
         </div>
 
