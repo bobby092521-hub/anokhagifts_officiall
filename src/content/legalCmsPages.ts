@@ -29,17 +29,17 @@ export const LEGAL_CMS_PAGES: LegalCmsPageDef[] = [
   {
     slug: "replacement-policy",
     title: "Return Policy",
-    seoTitle: "Return Replacement and Refund Policy | AnokhaGift",
+    seoTitle: "Return, Replacement & Refund Policy | Anokha Gifts",
     seoDescription:
-      "Return, Replacement and Refund Policy for AnokhaGift.",
+      "Return, replacement and refund rules for Anokha Gifts orders. Effective 18 September 2026.",
     contentFile: "replacement-policy.html",
   },
   {
     slug: "shipping-policy",
     title: "Shipping Policy",
-    seoTitle: "Shipping Policy | AnokhaGift",
+    seoTitle: "Shipping Policy | Anokha Gifts",
     seoDescription:
-      "Shipping Policy for AnokhaGift.",
+      "Delivery timelines, shipping charges and tracking for Anokha Gifts. Effective 18 September 2026.",
     contentFile: "shipping-policy.html",
   },
   {

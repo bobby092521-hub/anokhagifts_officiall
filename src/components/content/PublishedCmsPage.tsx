@@ -22,12 +22,12 @@ const FALLBACK_COPY: Record<string, { title: string; paragraph: string }> = {
   "shipping-policy": {
     title: "Shipping Policy",
     paragraph:
-      "Shipping timelines, service areas, and courier partners will be documented here once finalized.",
+      "Delivery timelines, shipping charges and tracking for Anokha Gifts. Effective 18 September 2026.",
   },
   "replacement-policy": {
     title: "Return Policy",
     paragraph:
-      "Guidelines for returns, replacements, and refunds will be published here soon.",
+      "Return, replacement and refund rules for Anokha Gifts orders. Effective 18 September 2026.",
   },
   "privacy-policy": {
     title: "Privacy Policy",
