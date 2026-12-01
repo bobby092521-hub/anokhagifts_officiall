@@ -32,12 +32,12 @@ const FALLBACK_COPY: Record<string, { title: string; paragraph: string }> = {
   "privacy-policy": {
     title: "Privacy Policy",
     paragraph:
-      "How we collect, use, and protect your information will be outlined here when the policy is published.",
+      "Our Privacy Policy explains how Anokha Gifts collects, uses and protects your information. Effective 18 September 2026.",
   },
   terms: {
     title: "Terms & Conditions",
     paragraph:
-      "Terms governing use of this website and purchases will appear here once published.",
+      "These Terms & Conditions govern use of the Anokha Gifts website and purchases. Effective 18 September 2026.",
   },
   "book-an-appointment": {
     title: "Book an Appointment",

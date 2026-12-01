@@ -2,8 +2,17 @@ export const BRAND = {
   name: "Anokha Gifts",
   tagline: "Thoughtful Gifts • Happy Moments",
   siteUrl: "https://anokhagift.com",
-  supportEmail: "hello@anokhagift.com",
-  whatsappNumber: "+910000000000",
+  supportEmail: "anokhagifts1@gmail.com",
+  supportMobile: "+918750416130",
+  /** Digits only, used for wa.me links. */
+  whatsappNumber: "918750416130",
+} as const;
+
+/** Public support settings used as site-wide defaults / overrides. */
+export const DEFAULT_SUPPORT_SETTINGS = {
+  support_email: BRAND.supportEmail,
+  support_mobile: BRAND.supportMobile,
+  "support.whatsapp": `+${BRAND.whatsappNumber}`,
 } as const;
 
 export const COLORS = {

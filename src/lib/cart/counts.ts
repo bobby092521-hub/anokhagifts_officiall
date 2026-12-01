@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma";
 import { getSession } from "@/lib/auth/session";
 import { isCustomerSession } from "@/lib/auth/rbac";
 import { findActiveCart, getGuestTokenHashFromCookie } from "@/lib/cart/context";
+import { isStaticCartMode, staticCountCartItems } from "@/lib/cart/static-cart";
 import { countWishlistItems } from "@/lib/wishlist/service";
 
 export type CartWishlistCounts = {
@@ -20,6 +21,10 @@ export async function countCustomerOrders(userId: string): Promise<number> {
 
 /** Read-only counts for header — never creates a guest cart. */
 export async function getCartWishlistCounts(): Promise<CartWishlistCounts> {
+  if (isStaticCartMode()) {
+    return { cart: await staticCountCartItems(), wishlist: 0, orders: 0 };
+  }
+
   const session = await getSession();
   if (isCustomerSession(session)) {
     const userId = session!.userId;

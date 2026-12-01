@@ -1555,7 +1555,9 @@ async function seedSiteSettings() {
     ["cod.allow_personalized", "true", SettingValueType.BOOLEAN, "checkout", false],
     ["seller.gst_state", "MH", SettingValueType.STRING, "tax", false],
     ["tax.pricing_policy", "TAX_EXCLUSIVE", SettingValueType.STRING, "tax", false],
-    ["support.whatsapp", "+910000000000", SettingValueType.STRING, "support", true],
+    ["support.whatsapp", "+918750416130", SettingValueType.STRING, "support", true],
+    ["support_email", "anokhagifts1@gmail.com", SettingValueType.STRING, "support", true],
+    ["support_mobile", "+918750416130", SettingValueType.STRING, "support", true],
     ["catalogue.show_dev_samples", "true", SettingValueType.BOOLEAN, "catalogue", false],
     ["gift_wrap_charge_inr", "49.00", SettingValueType.NUMBER, "cart", true],
   ] as const;

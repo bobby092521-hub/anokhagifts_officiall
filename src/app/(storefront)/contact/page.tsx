@@ -1,12 +1,13 @@
 ﻿import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { ContactForm } from "@/components/content/ContactForm";
 import { ButtonLink } from "@/components/ui/Button";
+import { BRAND } from "@/lib/brand";
 import { buildPageMetadata } from "@/lib/seo";
 import { getPublishedPageBySlug } from "@/features/content/queries";
 
-const WHATSAPP_URL = "https://wa.me/918750416130";
-const SUPPORT_EMAIL = "anokhagifts1@gmail.com";
-const SUPPORT_PHONE_DISPLAY = "+91 87504 16130";
+const WHATSAPP_URL = `https://wa.me/${BRAND.whatsappNumber}`;
+const SUPPORT_EMAIL = BRAND.supportEmail;
+const SUPPORT_PHONE_DISPLAY = BRAND.supportMobile;
 
 export async function generateMetadata() {
   const page = await getPublishedPageBySlug("contact");

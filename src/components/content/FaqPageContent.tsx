@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { ButtonLink } from "@/components/ui/Button";
+import { BRAND } from "@/lib/brand";
 
 const FAQ_ITEMS: Array<{ question: string; answer: string }> = [
   {
@@ -108,7 +109,7 @@ export function FaqPageContent() {
               Contact us
             </ButtonLink>
             <ButtonLink
-              href="https://wa.me/918750416130"
+              href={`https://wa.me/${BRAND.whatsappNumber}`}
               variant="outline"
               ariaLabel="Chat on WhatsApp"
             >

@@ -3,9 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { TextArea, TextField } from "@/components/ui/FormControls";
+import { BRAND } from "@/lib/brand";
 
-const WHATSAPP_NUMBER = "918750416130";
-const SUPPORT_EMAIL = "anokhagifts1@gmail.com";
+const WHATSAPP_NUMBER = BRAND.whatsappNumber;
+const SUPPORT_EMAIL = BRAND.supportEmail;
 
 export function ContactForm() {
   const [name, setName] = useState("");

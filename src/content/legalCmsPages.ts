@@ -13,17 +13,17 @@ export const LEGAL_CMS_PAGES: LegalCmsPageDef[] = [
   {
     slug: "privacy-policy",
     title: "Privacy Policy",
-    seoTitle: "Privacy Policy | AnokhaGift",
+    seoTitle: "Privacy Policy | Anokha Gifts",
     seoDescription:
-      "Privacy Policy for AnokhaGift.",
+      "Read how Anokha Gifts collects, uses and protects your personal information. Effective 18 September 2026.",
     contentFile: "privacy-policy.html",
   },
   {
     slug: "terms",
     title: "Terms & Conditions",
-    seoTitle: "Terms and Conditions | AnokhaGift",
+    seoTitle: "Terms & Conditions | Anokha Gifts",
     seoDescription:
-      "Terms and Conditions for AnokhaGift.",
+      "Terms governing use of the Anokha Gifts website and purchases. Effective 18 September 2026.",
     contentFile: "terms.html",
   },
   {

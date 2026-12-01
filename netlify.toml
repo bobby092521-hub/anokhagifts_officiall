@@ -13,4 +13,5 @@
     "node_modules/.prisma/**",
     "node_modules/@prisma/client/**",
     "data/catalogue.json",
+    "content/cms-pages/**",
   ]

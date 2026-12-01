@@ -11,6 +11,18 @@ import {
   staticBanners,
   staticSettings,
 } from "@/lib/catalogue/static-store";
+import {
+  LEGAL_CMS_PAGES,
+  loadLegalCmsPageContent,
+} from "@/content/legalCmsPages";
+import { DEFAULT_SUPPORT_SETTINGS } from "@/lib/brand";
+
+function withSupportDefaults(settings: Record<string, string>): Record<string, string> {
+  return {
+    ...settings,
+    ...DEFAULT_SUPPORT_SETTINGS,
+  };
+}
 
 export type ContentPageData = {
   id: string;
@@ -22,6 +34,27 @@ export type ContentPageData = {
   publishedAt: Date | null;
   updatedAt: Date;
 };
+
+const LEGAL_EFFECTIVE_AT = new Date("2026-09-18T00:00:00+05:30");
+
+function getStaticLegalPage(slug: string): ContentPageData | null {
+  const def = LEGAL_CMS_PAGES.find((page) => page.slug === slug);
+  if (!def) return null;
+  try {
+    return {
+      id: `static-${def.slug}`,
+      title: def.title,
+      slug: def.slug,
+      content: loadLegalCmsPageContent(def.contentFile),
+      seoTitle: def.seoTitle,
+      seoDescription: def.seoDescription,
+      publishedAt: LEGAL_EFFECTIVE_AT,
+      updatedAt: LEGAL_EFFECTIVE_AT,
+    };
+  } catch {
+    return null;
+  }
+}
 
 export type BlogCardData = {
   id: string;
@@ -48,12 +81,12 @@ function publishedPageWhere(slug?: string) {
 export async function getPublishedPageBySlug(
   slug: string,
 ): Promise<ContentPageData | null> {
-  if (preferStaticCatalogue()) return null;
+  if (preferStaticCatalogue()) return getStaticLegalPage(slug);
   try {
     const page = await prisma.page.findFirst({
       where: publishedPageWhere(slug),
     });
-    if (!page) return null;
+    if (!page) return getStaticLegalPage(slug);
     return {
       id: page.id,
       title: page.title,
@@ -65,7 +98,7 @@ export async function getPublishedPageBySlug(
       updatedAt: page.updatedAt,
     };
   } catch {
-    return null;
+    return getStaticLegalPage(slug);
   }
 }
 
@@ -94,15 +127,17 @@ export async function getActiveBanners(limit = 5): Promise<BannerData[]> {
 }
 
 export async function getPublicSiteSettings(): Promise<Record<string, string>> {
-  if (preferStaticCatalogue()) return staticSettings();
+  if (preferStaticCatalogue()) return withSupportDefaults(staticSettings());
   try {
     const rows = await prisma.siteSetting.findMany({
       where: { isPublic: true },
       select: { key: true, value: true },
     });
-    return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    return withSupportDefaults(
+      Object.fromEntries(rows.map((r) => [r.key, r.value])),
+    );
   } catch {
-    return {};
+    return withSupportDefaults({});
   }
 }
 

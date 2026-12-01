@@ -30,10 +30,19 @@ import {
   parseGiftWrapCharge,
   serializeMoney,
 } from "@/lib/cart/pricing";
+import {
+  isStaticCartMode,
+  staticAddToCart,
+  staticClearCart,
+  staticCountCartItems,
+  staticGetCartView,
+  staticRemoveItem,
+  staticUpdateGiftOptions,
+  staticUpdateQuantity,
+} from "@/lib/cart/static-cart";
+import type { AddToCartInput, CartActionResult } from "@/lib/cart/types";
 
-export type CartActionResult =
-  | { ok: true; cartId: string; message?: string; priceChanged?: boolean }
-  | { ok: false; error: string };
+export type { AddToCartInput, CartActionResult };
 
 function normalizeGiftMessage(raw: string | null | undefined): string | null {
   if (!raw) return null;
@@ -106,19 +115,9 @@ async function loadSellableVariant(productId: string, variantId: string) {
   return { product, variant, publishedTemplate };
 }
 
-export type AddToCartInput = {
-  productId: string;
-  variantId: string;
-  quantity?: number;
-  giftWrapping?: boolean;
-  giftMessage?: string | null;
-  templateId?: string | null;
-  personalizationData?: Record<string, unknown> | null;
-  previewPublicId?: string | null;
-  previewApproved?: boolean;
-};
-
 export async function addToCart(input: AddToCartInput): Promise<CartActionResult> {
+  if (isStaticCartMode()) return staticAddToCart(input);
+
   try {
     const qty = Math.floor(input.quantity ?? 1);
     if (qty < 1 || qty > MAX_CART_LINE_QUANTITY) {
@@ -274,6 +273,8 @@ export async function updateCartItemQuantity(
   itemId: string,
   quantity: number,
 ): Promise<CartActionResult> {
+  if (isStaticCartMode()) return staticUpdateQuantity(itemId, quantity);
+
   const qty = Math.floor(quantity);
   if (qty < 1 || qty > MAX_CART_LINE_QUANTITY) {
     return { ok: false, error: `Quantity must be between 1 and ${MAX_CART_LINE_QUANTITY}.` };
@@ -292,6 +293,8 @@ export async function updateCartItemQuantity(
 }
 
 export async function removeCartItem(itemId: string): Promise<CartActionResult> {
+  if (isStaticCartMode()) return staticRemoveItem(itemId);
+
   const { identity, cartId } = await getOrCreateActiveCart();
   const result = await prisma.cartItem.deleteMany({ where: { id: itemId, cartId } });
   if (!result.count) return { ok: false, error: "Cart item not found." };
@@ -304,6 +307,8 @@ export async function updateCartItemGiftOptions(input: {
   giftWrapping: boolean;
   giftMessage?: string | null;
 }): Promise<CartActionResult> {
+  if (isStaticCartMode()) return staticUpdateGiftOptions(input);
+
   try {
     const giftMessage = normalizeGiftMessage(input.giftMessage);
     const giftWrapping = Boolean(input.giftWrapping);
@@ -403,6 +408,8 @@ export async function updateCartItemGiftOptions(input: {
 }
 
 export async function clearCart(): Promise<CartActionResult> {
+  if (isStaticCartMode()) return staticClearCart();
+
   const { identity, cartId } = await getOrCreateActiveCart();
   if (!(await assertCartOwned(cartId, identity))) {
     return { ok: false, error: "Cart not found." };
@@ -413,6 +420,8 @@ export async function clearCart(): Promise<CartActionResult> {
 }
 
 export async function getCartView() {
+  if (isStaticCartMode()) return staticGetCartView();
+
   const { identity, cartId } = await getOrCreateActiveCart();
   const giftWrapCharge = await loadGiftWrapCharge();
   let priceChanged = false;
@@ -520,6 +529,8 @@ export async function getCartView() {
 }
 
 export async function countCartItems(identity?: CartIdentity): Promise<number> {
+  if (isStaticCartMode()) return staticCountCartItems();
+
   try {
     const ctx = identity
       ? await (async () => {

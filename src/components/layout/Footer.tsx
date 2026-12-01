@@ -4,6 +4,9 @@ import { BrandLogo } from "@/components/layout/BrandLogo";
 import { BRAND } from "@/lib/brand";
 import { FOOTER_LINKS } from "@/lib/navigation";
 
+const SUPPORT_EMAIL = BRAND.supportEmail;
+const SUPPORT_MOBILE = BRAND.supportMobile;
+
 function isExternal(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
@@ -73,21 +76,15 @@ export async function Footer() {
               ))}
             </ul>
           ) : null}
-          {(settings.support_email || settings.support_mobile) && (
-            <p className="mt-2 text-xs text-white/60 sm:text-sm">
-              {settings.support_email ? (
-                <a href={`mailto:${settings.support_email}`} className="hover:text-brand-gold">
-                  {settings.support_email}
-                </a>
-              ) : null}
-              {settings.support_email && settings.support_mobile ? " · " : null}
-              {settings.support_mobile ? (
-                <a href={`tel:${settings.support_mobile}`} className="hover:text-brand-gold">
-                  {settings.support_mobile}
-                </a>
-              ) : null}
-            </p>
-          )}
+          <p className="mt-2 text-xs text-white/60 sm:text-sm">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-brand-gold">
+              {SUPPORT_EMAIL}
+            </a>
+            {" · "}
+            <a href={`tel:${SUPPORT_MOBILE}`} className="hover:text-brand-gold">
+              {SUPPORT_MOBILE}
+            </a>
+          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-5 sm:gap-6 md:col-span-2 md:grid-cols-3 lg:col-span-8 lg:gap-4">

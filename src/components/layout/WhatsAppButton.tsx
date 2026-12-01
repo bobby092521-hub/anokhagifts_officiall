@@ -1,8 +1,9 @@
 import { getPublicSiteSettings } from "@/features/content/queries";
+import { BRAND } from "@/lib/brand";
 import { DEFAULT_INSTAGRAM_PROFILE_URL } from "@/lib/instagram/feed";
 
-const FALLBACK_EMAIL = "anokhagifts1@gmail.com";
-const WHATSAPP_URL = "https://wa.me/918750416130";
+const FALLBACK_EMAIL = BRAND.supportEmail;
+const WHATSAPP_URL = `https://wa.me/${BRAND.whatsappNumber}`;
 
 function IconWhatsApp() {
   return (

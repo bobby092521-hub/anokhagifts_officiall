@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
       "./node_modules/.prisma/client/**",
       "./node_modules/@prisma/client/**",
       "./data/catalogue.json",
+      "./content/cms-pages/**",
     ],
   },
   images: {

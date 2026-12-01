@@ -1,4 +1,6 @@
-const WHATSAPP_NUMBER = "918750416130";
+import { BRAND } from "@/lib/brand";
+
+const WHATSAPP_NUMBER = BRAND.whatsappNumber;
 
 function waMe(text: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;

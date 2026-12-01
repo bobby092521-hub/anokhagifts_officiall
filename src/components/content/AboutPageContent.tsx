@@ -2,8 +2,10 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/Button";
 import { getPublicSiteSettings } from "@/features/content/queries";
 
-const SUPPORT_EMAIL = "anokhagifts1@gmail.com";
-const SUPPORT_MOBILE = "+918750416130";
+import { BRAND } from "@/lib/brand";
+
+const SUPPORT_EMAIL = BRAND.supportEmail;
+const SUPPORT_MOBILE = BRAND.supportMobile;
 
 const VALUES = [
   {
