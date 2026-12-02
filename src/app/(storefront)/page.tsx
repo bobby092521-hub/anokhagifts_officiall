@@ -39,13 +39,20 @@ export default async function HomePage() {
   let youtubeHandle = DEFAULT_YOUTUBE_HANDLE;
 
   try {
-    const [catalogueResult, bannersResult, settings] = await Promise.all([
-      getHomepageCatalogue(),
-      getActiveBanners(5),
-      getPublicSiteSettings(),
-    ]);
-    catalogue = catalogueResult;
-    banners = bannersResult;
+    catalogue = await getHomepageCatalogue();
+  } catch {
+    loadError =
+      "We could not load the homepage catalogue right now. Please try again shortly.";
+  }
+
+  try {
+    banners = await getActiveBanners(5);
+  } catch {
+    banners = [];
+  }
+
+  try {
+    const settings = await getPublicSiteSettings();
     instagramUsername = parseInstagramUsername(settings.social_instagram);
     instagramProfileUrl = profileUrlForUsername(instagramUsername);
     if (settings.social_youtube?.trim()) {
@@ -54,8 +61,7 @@ export default async function HomePage() {
       if (match?.[1]) youtubeHandle = match[1];
     }
   } catch {
-    loadError =
-      "We could not load the homepage catalogue right now. Please try again shortly.";
+    // Keep Instagram / YouTube defaults when settings are unavailable.
   }
 
   try {

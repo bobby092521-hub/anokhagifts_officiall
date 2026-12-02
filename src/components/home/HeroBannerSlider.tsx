@@ -25,7 +25,7 @@ function BannerSlide({
 
   const media = (
     <>
-      {/* Desktop artwork */}
+      {/* Desktop — match banner art ratio so text/icons are not cropped */}
       <div className="relative hidden aspect-[1916/821] w-full md:block">
         {desktopImage ? (
           <SafeImage
@@ -38,7 +38,7 @@ function BannerSlide({
           />
         ) : null}
       </div>
-      {/* Mobile artwork */}
+      {/* Mobile — full portrait slide without cutting content */}
       <div className="relative block aspect-[2/3] w-full md:hidden">
         {mobileImage ? (
           <SafeImage
@@ -147,7 +147,7 @@ export function HeroBannerSlider({ banners }: { banners: BannerData[] }) {
           >
             ›
           </button>
-          <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+          <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-2 sm:bottom-4">
             {slides.map((banner, dotIndex) => (
               <button
                 key={banner.id}

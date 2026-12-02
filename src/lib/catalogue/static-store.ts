@@ -10,6 +10,8 @@ import type {
   ProductListResult,
 } from "@/features/catalogue/types";
 import type { BannerData } from "@/features/content/types";
+// Bundled fallback so Netlify Functions still have catalogue data if cwd paths differ.
+import bundledCatalogue from "../../../data/catalogue.json";
 
 type StaticProduct = {
   card: ProductCardData;
@@ -77,35 +79,51 @@ export type StaticCatalogue = {
 
 let cache: StaticCatalogue | null | undefined;
 
-function cataloguePath() {
-  return path.join(process.cwd(), "data", "catalogue.json");
+function catalogueCandidatePaths(): string[] {
+  const cwd = process.cwd();
+  const roots = [
+    cwd,
+    path.join(cwd, ".."),
+    path.join(cwd, "../.."),
+    path.join(cwd, "../../.."),
+    // Netlify / OpenNext function roots
+    process.env.LAMBDA_TASK_ROOT,
+    process.env.NEXT_RUNTIME_PROJECT_DIR,
+  ].filter((value): value is string => Boolean(value));
+
+  const uniqueRoots = [...new Set(roots.map((root) => path.resolve(root)))];
+  return uniqueRoots.map((root) => path.join(root, "data", "catalogue.json"));
 }
 
 export function preferStaticCatalogue(): boolean {
   const forced = process.env.CATALOGUE_SOURCE?.trim().toLowerCase();
-  if (forced === "static") return true;
   if (forced === "database") return false;
-  // Netlify sets NETLIFY=true; prefer the shipped JSON dump there.
-  if (process.env.NETLIFY === "true") {
-    return loadStaticCatalogue() != null;
-  }
-  return false;
+  if (forced === "static") return true;
+  // Prefer the shipped JSON whenever it is available (Netlify has no MySQL).
+  if (loadStaticCatalogue() != null) return true;
+  return (
+    process.env.NETLIFY === "true" ||
+    process.env.CONTEXT === "production" ||
+    process.env.CONTEXT === "deploy-preview" ||
+    process.env.CONTEXT === "branch-deploy"
+  );
 }
 
 export function loadStaticCatalogue(): StaticCatalogue | null {
   if (cache !== undefined) return cache;
-  const file = cataloguePath();
-  if (!existsSync(file)) {
-    cache = null;
-    return null;
+
+  for (const file of catalogueCandidatePaths()) {
+    if (!existsSync(file)) continue;
+    try {
+      cache = JSON.parse(readFileSync(file, "utf8")) as StaticCatalogue;
+      return cache;
+    } catch {
+      // try next candidate
+    }
   }
-  try {
-    cache = JSON.parse(readFileSync(file, "utf8")) as StaticCatalogue;
-    return cache;
-  } catch {
-    cache = null;
-    return null;
-  }
+
+  cache = (bundledCatalogue as StaticCatalogue) ?? null;
+  return cache;
 }
 
 function sortProducts(products: StaticProduct[], sort: ProductSort): StaticProduct[] {

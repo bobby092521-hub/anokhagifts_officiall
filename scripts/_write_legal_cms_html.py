@@ -138,7 +138,7 @@ privacy = page(
         contact(
             "Data fiduciary/business: AnokhaGift",
             "Website: https://anokhagifts.netlify.app/",
-            "Grievance Officer: Sanjay Kumar",
+            "Grievance Officer: Bobby Kumar",
             f"Email: {SUPPORT}",
             f"Phone: {PHONE}",
             "Address: Gurgaon Phase IV, Gurugram - 122015",
